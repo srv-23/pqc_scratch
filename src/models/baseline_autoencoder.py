@@ -10,8 +10,8 @@ from sklearn.metrics import classification_report, confusion_matrix, accuracy_sc
 # =========================
 # CONFIG
 # =========================
-# Correcting BASE_DIR to point to where phase 4 actually output the data
-BASE_DIR    = os.path.join("outputs", "final_processed")
+# Reads from the canonical processed data produced by preprocess_nbaiot.py
+BASE_DIR    = os.path.join("N-BaIoT", "processed")
 OUTPUT_DIR  = os.path.join("outputs", "phase5_autoencoder")
 DEVICE_FOLDERS = [
     "danmini_doorbell",
@@ -44,7 +44,10 @@ def load_split(device_name, split_name):
 def split_xy(df):
     if "label" not in df.columns:
         raise ValueError("Expected a 'label' column in the processed CSV.")
-    X = df.drop(columns=["label"]).values.astype(np.float32)
+    # Drop ALL non-numeric meta columns so astype(float32) never sees strings
+    META = {"label", "device_id", "client_id", "attack_type"}
+    feat_cols = [c for c in df.columns if c not in META]
+    X = df[feat_cols].values.astype(np.float32)
     y = df["label"].values.astype(int)
     return X, y
 
@@ -71,12 +74,18 @@ def reconstruction_errors(model, X):
 
 
 def evaluate_predictions(y_true, y_pred, y_score):
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
+    tn, fp, fn, tp = cm.ravel() if cm.size == 4 else (0, 0, 0, 0)
     return {
-        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "accuracy":  float(accuracy_score(y_true, y_pred)),
         "precision": float(precision_score(y_true, y_pred, zero_division=0)),
-        "recall": float(recall_score(y_true, y_pred, zero_division=0)),
-        "f1": float(f1_score(y_true, y_pred, zero_division=0)),
-        "roc_auc": float(roc_auc_score(y_true, y_score)) if len(np.unique(y_true)) > 1 else None
+        "recall":    float(recall_score(y_true, y_pred, zero_division=0)),
+        "f1":        float(f1_score(y_true, y_pred, zero_division=0)),
+        "roc_auc":   float(roc_auc_score(y_true, y_score)) if len(np.unique(y_true)) > 1 else None,
+        "true_positives":  int(tp),
+        "true_negatives":  int(tn),
+        "false_positives": int(fp),
+        "false_negatives": int(fn),
     }
 
 
@@ -127,7 +136,7 @@ for device in DEVICE_FOLDERS:
             batch_size=BATCH_SIZE,
             shuffle=True,
             callbacks=callbacks,
-            verbose=1
+            verbose=2
         )
 
         # Threshold from benign validation reconstruction errors

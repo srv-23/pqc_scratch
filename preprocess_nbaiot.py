@@ -47,14 +47,12 @@ warnings.filterwarnings("ignore")
 # Configuration
 # ──────────────────────────────────────────────────────────────────────────────
 
-# Where the flat *.csv files currently live
-SOURCE_DIR = os.path.join(os.path.dirname(__file__), "..")   # G:/scratch/
-
-# Output root  →  G:/scratch/N-BaIoT/
-BASE_DIR = os.path.dirname(__file__)                          # G:/scratch/N-BaIoT/
-RAW_DIR  = os.path.join(BASE_DIR, "raw")
-PROC_DIR = os.path.join(BASE_DIR, "processed")
-FL_DIR   = os.path.join(BASE_DIR, "fl_clients")
+# Raw data is already structured under N-BaIoT/raw/<device>/benign+attack/
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))   # G:/scratch/
+BASE_DIR   = os.path.join(SCRIPT_DIR, "N-BaIoT")          # G:/scratch/N-BaIoT/
+RAW_DIR    = os.path.join(BASE_DIR, "raw")
+PROC_DIR   = os.path.join(BASE_DIR, "processed")
+FL_DIR     = os.path.join(BASE_DIR, "fl_clients")
 
 RANDOM_SEED = 42
 
@@ -107,48 +105,30 @@ def save_csv(df: pd.DataFrame, path: str) -> None:
 
 def stage_raw_files(prefix: str, device_slug: str) -> dict:
     """
-    Copy flat source files  G:/scratch/<prefix>.*.csv
-    into  N-BaIoT/raw/<device_slug>/benign/  and  .../attack/
-
-    Returns a dict with keys 'benign' and 'attack' mapping to lists of
-    destination paths.
+    The raw data is already structured in N-BaIoT/raw/<device>/benign/ + attack/.
+    This function just validates that the expected folders exist and returns
+    the lists of paths — no copying needed.
     """
-    benign_dst_dir = os.path.join(RAW_DIR, device_slug, "benign")
-    attack_dst_dir = os.path.join(RAW_DIR, device_slug, "attack")
-    ensure_dir(benign_dst_dir)
-    ensure_dir(attack_dst_dir)
+    benign_dir = os.path.join(RAW_DIR, device_slug, "benign")
+    attack_dir = os.path.join(RAW_DIR, device_slug, "attack")
 
-    staged = {"benign": [], "attack": []}
-
-    pattern = os.path.join(SOURCE_DIR, f"{prefix}.*.csv")
-    src_files = sorted(glob.glob(pattern))
-
-    if not src_files:
+    if not os.path.isdir(benign_dir):
         raise FileNotFoundError(
-            f"No source files matched pattern: {pattern}\n"
-            f"Check that SOURCE_DIR is correct: {os.path.abspath(SOURCE_DIR)}"
+            f"Expected benign folder not found: {benign_dir}\n"
+            f"Make sure raw data is placed under N-BaIoT/raw/<device>/benign/"
+        )
+    if not os.path.isdir(attack_dir):
+        raise FileNotFoundError(
+            f"Expected attack folder not found: {attack_dir}\n"
+            f"Make sure raw data is placed under N-BaIoT/raw/<device>/attack/"
         )
 
-    for src in src_files:
-        basename = os.path.basename(src)                   # e.g. "1.benign.csv"
-        # Strip the leading "<prefix>." to get the semantic name
-        semantic  = basename[len(prefix) + 1:]             # e.g. "benign.csv"
-        stem      = os.path.splitext(semantic)[0]          # e.g. "benign"
-        clean_stem = stem.replace(".", "_")                # e.g. "gafgyt_combo"
-
-        if stem == "benign":
-            dst = os.path.join(benign_dst_dir, "benign_traffic.csv")
-            staged["benign"].append(dst)
-        else:
-            dst = os.path.join(attack_dst_dir, f"{clean_stem}.csv")
-            staged["attack"].append(dst)
-
-        if not os.path.exists(dst):
-            log.info("  staging %s → raw/%s", basename, os.path.relpath(dst, RAW_DIR))
-            shutil.copy2(src, dst)
-        else:
-            log.info("  already staged: raw/%s", os.path.relpath(dst, RAW_DIR))
-
+    staged = {
+        "benign": sorted(glob.glob(os.path.join(benign_dir, "*.csv"))),
+        "attack": sorted(glob.glob(os.path.join(attack_dir, "*.csv"))),
+    }
+    log.info("  raw data present: %d benign, %d attack file(s)",
+             len(staged["benign"]), len(staged["attack"]))
     return staged
 
 
@@ -449,7 +429,7 @@ def main() -> None:
     log.info("╔══════════════════════════════════════════════════════════╗")
     log.info("║   N-BaIoT Preprocessing Pipeline — PQC-IoT Sentinel     ║")
     log.info("╚══════════════════════════════════════════════════════════╝")
-    log.info("Source dir : %s", os.path.abspath(SOURCE_DIR))
+    log.info("Source dir : %s", os.path.abspath(SCRIPT_DIR))
     log.info("Output dir : %s", os.path.abspath(BASE_DIR))
     log.info("")
 

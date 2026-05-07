@@ -126,17 +126,18 @@ class DPClient:
         return float(total_loss), len(self.valloader.dataset), float(accuracy), float(epsilon)
 
 
-def create_dp_client(data_path, client_name, noise_multiplier=0.8, max_grad_norm=1.0):
-    X, y = load_client_data(data_path)
-    input_dim = X.shape[1]
-    split = int(0.8 * len(X))
-    X_train, X_val = X[:split], X[split:]
-    y_train, y_val = y[:split], y[split:]
+def create_dp_client(train_path, val_path, client_name,
+                     noise_multiplier=0.8, max_grad_norm=1.0):
+    """Build a DP client from pre-split train.csv and val.csv."""
+    X_train, y_train = load_client_data(train_path)
+    X_val,   y_val   = load_client_data(val_path)
+    input_dim        = X_train.shape[1]
     trainloader = get_dataloader(X_train, y_train)
-    valloader   = get_dataloader(X_val, y_val, shuffle=False)
+    valloader   = get_dataloader(X_val,   y_val,   shuffle=False)
     model = SimpleMLP(input_dim=input_dim).to(DEVICE)
     return DPClient(model, trainloader, valloader, client_name,
-                    noise_multiplier=noise_multiplier, max_grad_norm=max_grad_norm)
+                    noise_multiplier=noise_multiplier,
+                    max_grad_norm=max_grad_norm)
 
 
 if __name__ == "__main__":

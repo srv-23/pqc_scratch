@@ -29,8 +29,8 @@ import seaborn as sns
 # CONFIG
 # =============================================================================
 
-# Correct path: preprocess_nbaiot.py writes to N-BaIoT/N-BaIoT/processed/
-BASE_DIR    = os.path.join("N-BaIoT", "N-BaIoT", "processed")
+# Correct path: preprocess_nbaiot.py writes to N-BaIoT/processed/
+BASE_DIR    = os.path.join("N-BaIoT", "processed")
 OUTPUT_DIR  = os.path.join("outputs", "eda")
 
 DEVICE_FOLDERS = [

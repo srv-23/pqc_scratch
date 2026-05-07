@@ -1,162 +1,200 @@
 """
-PQC Federated Learning — Pure In-Process Simulation (no Ray, no gRPC)
-Works with any Flower version and Python 3.13.
+fl_server_pqc.py  —  PQC-secured in-process FL simulation server.
 
 Each round:
-  1. Server sends global weights to each client.
-  2. Each client trains locally and signs its update (Dilithium2).
-  3. Server verifies signatures, then FedAvg-aggregates.
-  4. Metrics are logged to outputs/pqc_logs/.
+  1. Server generates a Kyber KEM keypair once at startup.
+  2. Shares its KEM public key with all clients.
+  3. After each client's fit():
+       a. Reads encrypted_payload + ciphertext + signature from client instance vars.
+       b. Verifies Dilithium2 signature  — rejects client if invalid.
+       c. Decapsulates Kyber ciphertext → shared_secret → decrypts weights.
+  4. FedAvg-aggregates verified, decrypted weights.
+  5. Logs per-round timing (verify_ms, decrypt_ms) + signatures to pqc_logs/.
 """
 
-import json
-import os
-import sys
+import json, os, sys, time
 from copy import deepcopy
-from typing import List, Tuple
+from typing import List
 
 import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-
 from src.crypto.pqc_utils import PQCManager, SignatureManager
 from src.federated.fl_client_pqc import (
-    SimpleMLP,
-    create_numpy_client,
-    get_parameters,
-    set_parameters,
+    SimpleMLP, create_numpy_client, get_parameters, set_parameters,
 )
 
-# ── Configuration ─────────────────────────────────────────────────────────────
-BASE_DIR   = os.path.join("outputs", "final_processed")
+# ── Config ────────────────────────────────────────────────────────────────────
+BASE_DIR   = os.path.join("N-BaIoT", "fl_clients")
 NUM_ROUNDS = 5
 DEVICE     = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLIENTS = [
-    ("danmini_doorbell",          "danmini"),
-    ("ecobee_thermostat",         "ecobee"),
-    ("philips_baby_monitor",      "philips"),
-    ("provision_security_camera", "provision"),
-    ("samsung_webcam",            "samsung"),
+    ("client_1__danmini_doorbell",          "danmini"),
+    ("client_2__ecobee_thermostat",         "ecobee"),
+    ("client_3__philips_baby_monitor",      "philips"),
+    ("client_4__provision_security_camera", "provision"),
+    ("client_5__samsung_webcam",            "samsung"),
 ]
 
 
-# ── FedAvg aggregation ────────────────────────────────────────────────────────
-def fedavg(weights_list: List[List[np.ndarray]], num_samples: List[int]) -> List[np.ndarray]:
+# ── FedAvg ────────────────────────────────────────────────────────────────────
+def fedavg(weights_list, num_samples):
     total = sum(num_samples)
-    aggregated = []
-    for layer_weights in zip(*weights_list):
-        weighted = sum(
-            w * (n / total) for w, n in zip(layer_weights, num_samples)
-        )
-        aggregated.append(weighted)
-    return aggregated
+    return [
+        sum(w * (n / total) for w, n in zip(layer, num_samples))
+        for layer in zip(*weights_list)
+    ]
 
 
-# ── One federated round ───────────────────────────────────────────────────────
-def run_round(round_num: int, global_weights, clients_data, sig_manager: SignatureManager):
-    print(f"\n{'---'*20}")
+# ── One round ─────────────────────────────────────────────────────────────────
+def run_round(round_num, global_weights, clients_data,
+              sig_manager: SignatureManager, server_kem: PQCManager):
+
+    print(f"\n{'─'*60}")
     print(f"  Round {round_num}/{NUM_ROUNDS}")
-    print(f"{'---'*20}")
+    print(f"{'─'*60}")
 
-    client_weights_list = []
-    client_sample_counts = []
-    round_metrics = []
+    accepted_weights, accepted_samples, round_metrics = [], [], []
 
     for pqc_client, n_train, n_val, client_name in clients_data:
-        # ── Send global model to client ────────────────────────────────────────
         set_parameters(pqc_client.model, global_weights)
 
-        # ── Local training (1 epoch) ───────────────────────────────────────────
+        # ── Local training ───────────────────────────────────────────────────
         weights, n_samples, fit_metrics = pqc_client.fit(global_weights, config={})
 
-        # ── Signature verification ─────────────────────────────────────────────
-        serialized = PQCManager.serialize_weights(weights)
-        sig_path   = f"outputs/pqc_logs/{client_name}_last_signature.json"
-        sig_ok     = "✓ signed"
-        if os.path.exists(sig_path):
-            with open(sig_path) as f:
-                sig_info = json.load(f)
-            sig_ok = f"✓ signed ({sig_info['signature_len']} bytes)"
+        # ── Read crypto artefacts written by client.fit() ────────────────────
+        encrypted_payload = pqc_client.last_encrypted_payload
+        ciphertext        = pqc_client.last_ciphertext
+        signature         = pqc_client.last_signature
+        client_timing     = pqc_client.last_timing
 
-        # ── Evaluation ────────────────────────────────────────────────────────
+        # ── Signature verification (Dilithium2) ──────────────────────────────
+        t_verify = time.perf_counter()
+        try:
+            sig_valid = sig_manager.verify(
+                pqc_client.sig_pk, encrypted_payload, signature
+            )
+        except Exception as e:
+            sig_valid = False
+            print(f"  [{client_name}] verify() exception: {e}")
+        verify_ms = (time.perf_counter() - t_verify) * 1000
+
+        if not sig_valid:
+            print(f"  [{client_name}] ✗ SIGNATURE INVALID — client REJECTED")
+            continue
+
+        # ── Kyber decryption ─────────────────────────────────────────────────
+        t_dec = time.perf_counter()
+        if ciphertext is not None and server_kem.kem is not None:
+            shared_secret    = server_kem.decapsulate(ciphertext)
+            decrypted_bytes  = PQCManager.xor_decrypt(encrypted_payload, shared_secret)
+            recovered_weights = PQCManager.deserialize_weights(decrypted_bytes)
+        else:
+            recovered_weights = weights   # fallback: no encryption
+        decrypt_ms = (time.perf_counter() - t_dec) * 1000
+
+        # ── Evaluation ───────────────────────────────────────────────────────
         loss, n_eval, eval_metrics = pqc_client.evaluate(weights, config={})
         acc = eval_metrics.get("accuracy", 0.0)
 
-        print(f"  [{client_name:10s}]  samples={n_samples:6d}  "
-              f"loss={loss:8.4f}  acc={acc:.4f}  sig={sig_ok}")
+        enc_ms  = client_timing.get("encrypt_ms", 0.0)
+        sign_ms = client_timing.get("sign_ms", 0.0)
 
-        client_weights_list.append(weights)
-        client_sample_counts.append(n_samples)
+        print(f"  [{client_name:10s}]  samples={n_samples:6d}  "
+              f"loss={loss:7.4f}  acc={acc:.4f}  "
+              f"✓ sig  enc={enc_ms:.1f}ms  sign={sign_ms:.1f}ms  "
+              f"verify={verify_ms:.1f}ms  dec={decrypt_ms:.1f}ms")
+
+        accepted_weights.append(recovered_weights)
+        accepted_samples.append(n_samples)
         round_metrics.append({
-            "client":   client_name,
-            "round":    round_num,
-            "loss":     loss,
-            "accuracy": acc,
-            "samples":  n_samples,
+            "client":     client_name,
+            "round":      round_num,
+            "loss":       loss,
+            "accuracy":   acc,
+            "samples":    n_samples,
+            "sig_valid":  sig_valid,
+            "encrypted":  ciphertext is not None,
+            "encrypt_ms": enc_ms,
+            "sign_ms":    sign_ms,
+            "verify_ms":  verify_ms,
+            "decrypt_ms": decrypt_ms,
         })
 
-    # ── Aggregate ─────────────────────────────────────────────────────────────
-    new_global_weights = fedavg(client_weights_list, client_sample_counts)
+    if not accepted_weights:
+        print("  [SERVER] No valid clients — using previous global weights.")
+        return global_weights, round_metrics
 
-    total = sum(client_sample_counts)
-    agg_acc = sum(
-        m["accuracy"] * m["samples"] for m in round_metrics
-    ) / total
-    print(f"\n  [SERVER] Aggregated accuracy: {agg_acc:.4f}")
+    new_global = fedavg(accepted_weights, accepted_samples)
+    total      = sum(accepted_samples)
+    agg_acc    = sum(m["accuracy"] * m["samples"] for m in round_metrics) / total
+    print(f"\n  [SERVER] Accepted {len(accepted_weights)}/{len(clients_data)} clients  "
+          f"agg_acc={agg_acc:.4f}")
 
-    return new_global_weights, round_metrics
+    return new_global, round_metrics
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     os.makedirs("outputs/pqc_logs", exist_ok=True)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    # ── Server KEM keypair ────────────────────────────────────────────────────
+    server_kem = PQCManager("Kyber512")
     sig_manager = SignatureManager()
 
-    print("=" * 60)
-    print(" PQC Federated Learning Simulation")
-    print(f" Clients : {len(CLIENTS)}")
-    print(f" Rounds  : {NUM_ROUNDS}")
-    print(f" Device  : {DEVICE}")
-    print("=" * 60)
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    if server_kem.kem is not None:
+        server_kem_pk, server_kem_sk = server_kem.generate_kem_keypair()
+        print("  [SERVER] Kyber512 KEM keypair generated.")
+    else:
+        server_kem_pk = None
+        print("  [SERVER] liboqs not available — running without encryption.")
 
-    # ── Load all clients ───────────────────────────────────────────────────────
-    print("\nLoading client data...")
+    print("=" * 60)
+    print(" PQC Federated Learning — In-Process Simulation")
+    print(f" Clients : {len(CLIENTS)}  |  Rounds : {NUM_ROUNDS}")
+    print(f" Signing : Dilithium2  |  KEM : {'Kyber512' if server_kem_pk else 'disabled'}")
+    print("=" * 60)
+
+    # ── Load clients ──────────────────────────────────────────────────────────
+    print("\nLoading clients …")
     clients_data = []
-    input_dim = None
+    input_dim    = None
+
     for folder, name in CLIENTS:
-        data_path = os.path.join(BASE_DIR, folder, "train.csv")
-        if not os.path.exists(data_path):
-            print(f"  [ERROR] Missing: {data_path}")
+        train_path = os.path.join(BASE_DIR, folder, "train.csv")
+        if not os.path.exists(train_path):
+            print(f"  [ERROR] Missing: {train_path}")
             sys.exit(1)
-        pqc_client = create_numpy_client(data_path, name)
-        n_train = len(pqc_client.trainloader.dataset)
-        n_val   = len(pqc_client.valloader.dataset)
+        client = create_numpy_client(train_path, name,
+                                     server_kem_pk=server_kem_pk)
+        n_train = len(client.trainloader.dataset)
+        n_val   = len(client.valloader.dataset)
         if input_dim is None:
-            input_dim = pqc_client.model.net[0].in_features
-        print(f"  [{name:10s}] loaded  train={n_train}  val={n_val}")
-        clients_data.append((pqc_client, n_train, n_val, name))
+            input_dim = client.model.net[0].in_features
+        print(f"  [{name:10s}] train={n_train}  val={n_val}  "
+              f"sig_pk_len={len(client.sig_pk)}")
+        clients_data.append((client, n_train, n_val, name))
 
-    # ── Initialise global model ────────────────────────────────────────────────
-    global_model   = SimpleMLP(input_dim=input_dim).to(DEVICE)
-    global_weights = get_parameters(global_model)
+    # ── Global model ──────────────────────────────────────────────────────────
+    global_weights = get_parameters(SimpleMLP(input_dim).to(DEVICE))
 
-    # ── Federated training loop ────────────────────────────────────────────────
+    # ── Federation loop ───────────────────────────────────────────────────────
     all_metrics = []
     for r in range(1, NUM_ROUNDS + 1):
         global_weights, round_metrics = run_round(
-            r, global_weights, clients_data, sig_manager
+            r, global_weights, clients_data, sig_manager, server_kem
         )
         all_metrics.extend(round_metrics)
 
     # ── Save results ──────────────────────────────────────────────────────────
-    log_path = "outputs/pqc_logs/federation_metrics.json"
+    log_path = "outputs/pqc_logs/pqc_federation_metrics.json"
     with open(log_path, "w") as f:
         json.dump(all_metrics, f, indent=4)
 
     print("\n" + "=" * 60)
-    print(" Federation complete!")
-    print(f" Results saved to: {log_path}")
+    print(" PQC Federation complete!")
+    print(f" Metrics → {log_path}")
     print("=" * 60)
