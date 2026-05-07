@@ -15,7 +15,8 @@ from tkinter import ttk, scrolledtext, messagebox
 from datetime import datetime
 
 # Strip ANSI colour/cursor escape sequences from subprocess output
-_ANSI_RE = re.compile(r'\x1b\[[0-9;]*[A-Za-z]|\x1b\[[0-9;]*m|\r')
+# Robust regex for ESC [ ... m or ESC [ ... K etc.
+_ANSI_RE = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]|\r')
 # Safely decode only literal \uXXXX sequences (avoids corrupting Windows paths)
 _UNICODE_ESCAPE_RE = re.compile(r'\\u([0-9a-fA-F]{4})')
 

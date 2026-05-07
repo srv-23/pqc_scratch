@@ -160,6 +160,6 @@ if __name__ == "__main__":
     val_csv        = sys.argv[2]
     server_address = sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1:8080"
 
-    print(f"Starting Flower client  train={train_csv}  val={val_csv}")
+    print(f"Starting Flower client  train={train_csv.replace(chr(92), '/')}  val={val_csv.replace(chr(92), '/')}")
     client = create_client(train_csv, val_csv)
     fl.client.start_client(server_address=server_address, client=client)
