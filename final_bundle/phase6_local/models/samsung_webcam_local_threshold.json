@@ -1,0 +1,5 @@
+{
+    "device": "samsung_webcam",
+    "threshold": 0.0022267233580350876,
+    "method": "F1-maximizing search on val benign+attack"
+}

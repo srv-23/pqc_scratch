@@ -16,6 +16,7 @@ import pandas as pd
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
+from sklearn.preprocessing import StandardScaler
 import flwr as fl
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -55,7 +56,7 @@ def load_split(csv_path: str):
     return X, y
 
 
-def get_dataloader(X, y, batch_size=128, shuffle=True):
+def get_dataloader(X, y, batch_size=256, shuffle=True):
     dataset = TensorDataset(torch.tensor(X), torch.tensor(y))
     return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)
 
@@ -130,13 +131,19 @@ class IoTClient(fl.client.NumPyClient):
 # FACTORY
 # =============================================================================
 
-def create_client(train_path: str, val_path: str, batch_size: int = 128):
+def create_client(train_path: str, val_path: str, batch_size: int = 256):
     """
     Build a Flower client from pre-split train.csv and val.csv.
+    Scaler is fit on train data and reused for val to prevent data leakage.
     Data stays local — only weights are ever sent to the server.
     """
     X_train, y_train = load_split(train_path)
     X_val,   y_val   = load_split(val_path)
+
+    # Normalize: fit on train, apply to val (no leakage)
+    scaler  = StandardScaler()
+    X_train = scaler.fit_transform(X_train).astype(np.float32)
+    X_val   = scaler.transform(X_val).astype(np.float32)
 
     trainloader = get_dataloader(X_train, y_train, batch_size, shuffle=True)
     valloader   = get_dataloader(X_val,   y_val,   batch_size, shuffle=False)
@@ -160,6 +167,7 @@ if __name__ == "__main__":
     val_csv        = sys.argv[2]
     server_address = sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1:8080"
 
-    print(f"Starting Flower client  train={train_csv.replace(chr(92), '/')}  val={val_csv.replace(chr(92), '/')}")
+    # Use forward slashes to avoid \t \f \v rendering as control chars in terminal
+    print(f"Starting Flower client\n  train={train_csv.replace(chr(92), '/')}\n  val  ={val_csv.replace(chr(92), '/')}")
     client = create_client(train_csv, val_csv)
     fl.client.start_client(server_address=server_address, client=client)

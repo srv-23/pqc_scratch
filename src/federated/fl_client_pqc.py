@@ -16,6 +16,7 @@ import pandas as pd
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
+from sklearn.preprocessing import StandardScaler
 import flwr as fl
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -37,13 +38,23 @@ class SimpleMLP(nn.Module):
 
 
 # ── Data ─────────────────────────────────────────────────────────────────────
-def load_split(path):
+def load_split(path, scaler=None):
+    """Load CSV, drop meta columns, apply StandardScaler.
+    Fit scaler on train; pass fitted scaler for val.
+    """
     df   = pd.read_csv(path)
     meta = {"label", "device_id", "client_id", "attack_type"}
     feat = [c for c in df.columns if c not in meta]
-    return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+    X    = df[feat].values.astype(np.float32)
+    y    = df["label"].values.astype(np.int64)
+    if scaler is None:
+        scaler = StandardScaler()
+        X = scaler.fit_transform(X).astype(np.float32)
+    else:
+        X = scaler.transform(X).astype(np.float32)
+    return X, y, scaler
 
-def get_dataloader(X, y, batch_size=128, shuffle=True):
+def get_dataloader(X, y, batch_size=256, shuffle=True):
     return DataLoader(TensorDataset(torch.tensor(X), torch.tensor(y)),
                       batch_size=batch_size, shuffle=shuffle)
 
@@ -153,12 +164,19 @@ class PQCClient(fl.client.NumPyClient):
 
 
 # ── Factory ──────────────────────────────────────────────────────────────────
-def create_numpy_client(train_path, client_name, server_kem_pk=None):
-    X, y      = load_split(train_path)
-    split     = int(0.8 * len(X))
-    trainloader = get_dataloader(X[:split], y[:split])
-    valloader   = get_dataloader(X[split:], y[split:], shuffle=False)
-    model       = SimpleMLP(X.shape[1]).to(DEVICE)
+def create_numpy_client(train_path, client_name, val_path=None, server_kem_pk=None):
+    """Build a PQC client. Scaler fit on train, applied to val."""
+    X_tr, y_tr, scaler = load_split(train_path, scaler=None)
+    if val_path and os.path.exists(val_path):
+        X_va, y_va, _ = load_split(val_path, scaler=scaler)
+    else:
+        # Fallback: internal 80/20 split of train data
+        split = int(0.8 * len(X_tr))
+        X_va, y_va = X_tr[split:], y_tr[split:]
+        X_tr, y_tr = X_tr[:split], y_tr[:split]
+    trainloader = get_dataloader(X_tr, y_tr)
+    valloader   = get_dataloader(X_va, y_va, shuffle=False)
+    model       = SimpleMLP(X_tr.shape[1]).to(DEVICE)
     return PQCClient(model, trainloader, valloader, client_name, server_kem_pk)
 
 

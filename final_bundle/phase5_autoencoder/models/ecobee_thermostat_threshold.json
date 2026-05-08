@@ -1,0 +1,5 @@
+{
+    "device": "ecobee_thermostat",
+    "threshold_percentile": 95,
+    "threshold": 0.002669533248990774
+}

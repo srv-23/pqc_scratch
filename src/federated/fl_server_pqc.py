@@ -27,7 +27,7 @@ from src.federated.fl_client_pqc import (
 
 # ── Config ────────────────────────────────────────────────────────────────────
 BASE_DIR   = os.path.join("N-BaIoT", "fl_clients")
-NUM_ROUNDS = 5
+NUM_ROUNDS = 10
 DEVICE     = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLIENTS = [
@@ -147,16 +147,18 @@ if __name__ == "__main__":
 
     if server_kem.kem is not None:
         server_kem_pk, server_kem_sk = server_kem.generate_kem_keypair()
-        print("  [SERVER] Kyber512 KEM keypair generated.")
+        print(f"  [SERVER] Kyber512 KEM keypair generated  (backend: {server_kem.backend}).")
     else:
         server_kem_pk = None
-        print("  [SERVER] liboqs not available — running without encryption.")
+        print("  [SERVER] No KEM backend — running without encryption.")
 
     print("=" * 60)
     print(" PQC Federated Learning — In-Process Simulation")
     print(f" Clients : {len(CLIENTS)}  |  Rounds : {NUM_ROUNDS}")
-    print(f" Signing : Dilithium2  |  KEM : {'Kyber512' if server_kem_pk else 'disabled'}")
+    kem_label = f"Kyber512 ({server_kem.backend})" if server_kem.kem else "disabled"
+    print(f" Signing : Dilithium2  |  KEM : {kem_label}")
     print("=" * 60)
+
 
     # ── Load clients ──────────────────────────────────────────────────────────
     print("\nLoading clients …")
@@ -165,10 +167,12 @@ if __name__ == "__main__":
 
     for folder, name in CLIENTS:
         train_path = os.path.join(BASE_DIR, folder, "train.csv")
+        val_path   = os.path.join(BASE_DIR, folder, "val.csv")
         if not os.path.exists(train_path):
             print(f"  [ERROR] Missing: {train_path}")
             sys.exit(1)
         client = create_numpy_client(train_path, name,
+                                     val_path=val_path,
                                      server_kem_pk=server_kem_pk)
         n_train = len(client.trainloader.dataset)
         n_val   = len(client.valloader.dataset)

@@ -27,13 +27,14 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 import pandas as pd
+from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 # ── Config ────────────────────────────────────────────────────────────────────
 BASE_DIR       = os.path.join("N-BaIoT", "fl_clients")
 LOG_DIR        = os.path.join("outputs", "robust_logs")
-NUM_ROUNDS     = 5
+NUM_ROUNDS     = 10
 POISON_FRAC    = 0.4      # fraction of clients that are poisoned
 POISON_SCALE   = 50.0     # scale attack multiplier
 KRUM_F         = 1        # number of Byzantine clients Krum tolerates
@@ -65,13 +66,23 @@ class SimpleMLP(nn.Module):
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
-def load_split(path):
+def load_split(path, scaler=None):
+    """Load CSV, drop meta columns, normalize with StandardScaler.
+    Returns (X, y, fitted_scaler). Pass scaler=fitted to transform val.
+    """
     df   = pd.read_csv(path)
     meta = {"label", "device_id", "client_id", "attack_type"}
     feat = [c for c in df.columns if c not in meta]
-    return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+    X    = df[feat].values.astype(np.float32)
+    y    = df["label"].values.astype(np.int64)
+    if scaler is None:
+        scaler = StandardScaler()
+        X = scaler.fit_transform(X).astype(np.float32)
+    else:
+        X = scaler.transform(X).astype(np.float32)
+    return X, y, scaler
 
-def make_loader(X, y, bs=128, shuffle=True):
+def make_loader(X, y, bs=256, shuffle=True):
     return DataLoader(TensorDataset(torch.tensor(X), torch.tensor(y)),
                       batch_size=bs, shuffle=shuffle)
 
@@ -283,7 +294,7 @@ def plot_comparison(history):
 # ── Main ──────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     print("=" * 60)
-    print(" Phase 10 — Robustness Layer")
+    print(" Robustness Layer")
     print(f" Clients : {N_CLIENTS}  |  Poisoned : {N_POISON} (last {N_POISON})")
     print(f" Poison  : scale attack (×{POISON_SCALE})")
     print(f" Rounds  : {NUM_ROUNDS}")
@@ -300,8 +311,8 @@ if __name__ == "__main__":
             if not os.path.exists(p):
                 print(f"  [ERROR] Missing: {p}"); sys.exit(1)
 
-        X_tr, y_tr = load_split(train_path)
-        X_va, y_va = load_split(val_path)
+        X_tr, y_tr, scaler = load_split(train_path, scaler=None)
+        X_va, y_va, _      = load_split(val_path,   scaler=scaler)
         if input_dim is None:
             input_dim = X_tr.shape[1]
 
@@ -351,7 +362,7 @@ if __name__ == "__main__":
     plot_comparison(history)
 
     print("\n" + "=" * 60)
-    print(" Phase 10 complete.")
+    print(" Robustness complete.")
     print(f" Metrics    → {metrics_path}")
     print(f" Reputations → {rep_path}")
     print(f" Comparison  → {cmp_path}")

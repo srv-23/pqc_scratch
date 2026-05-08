@@ -1,0 +1,5 @@
+{
+    "device": "philips_baby_monitor",
+    "threshold_percentile": 95,
+    "threshold": 0.0004251108330208808
+}

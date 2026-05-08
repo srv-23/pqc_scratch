@@ -1,0 +1,6 @@
+device,source_file,train_path,val_path,test_path,features,train_rows,val_rows,test_rows
+danmini_doorbell,N-BaIoT\processed\danmini_doorbell\train.csv,outputs\final_processed\danmini_doorbell\train.csv,outputs\final_processed\danmini_doorbell\val.csv,outputs\final_processed\danmini_doorbell\test.csv,115,23191,4970,4970
+ecobee_thermostat,N-BaIoT\processed\ecobee_thermostat\train.csv,outputs\final_processed\ecobee_thermostat\train.csv,outputs\final_processed\ecobee_thermostat\val.csv,outputs\final_processed\ecobee_thermostat\test.csv,115,7342,1574,1574
+philips_baby_monitor,N-BaIoT\processed\philips_baby_monitor\train.csv,outputs\final_processed\philips_baby_monitor\train.csv,outputs\final_processed\philips_baby_monitor\val.csv,outputs\final_processed\philips_baby_monitor\test.csv,115,93193,19970,19970
+provision_security_camera,N-BaIoT\processed\provision_security_camera\train.csv,outputs\final_processed\provision_security_camera\train.csv,outputs\final_processed\provision_security_camera\val.csv,outputs\final_processed\provision_security_camera\test.csv,115,31307,6709,6709
+samsung_webcam,N-BaIoT\processed\samsung_webcam\train.csv,outputs\final_processed\samsung_webcam\train.csv,outputs\final_processed\samsung_webcam\val.csv,outputs\final_processed\samsung_webcam\test.csv,115,28042,6009,6009

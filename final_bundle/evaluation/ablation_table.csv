@@ -1,0 +1,9 @@
+method,accuracy,precision,recall,f1,roc_auc,false_positives,false_negatives,epsilon,encrypt_ms,sign_ms,verify_ms,decrypt_ms
+Centralized (Autoencoder),0.9455,0.9989,0.9457,0.9681,0.9838,362.2,20809.4,,,,,
+FL + DP,0.0194,,,,,,,0.7125,,,,
+FL + PQC,1.0,,,,,,,,0.0012,82.1986,20.7868,0.0005
+FL + Robust (FedAvg),0.0182,,,,,,,,,,,
+FL + Robust (Krum),0.0182,,,,,,,,,,,
+FL + Robust (Median),0.0182,,,,,,,,,,,
+FL + Robust (Reputation),0.0182,,,,,,,,,,,
+Local Validation,0.9986,0.9986,1.0,0.9993,0.9752,520.6,10.0,,,,,

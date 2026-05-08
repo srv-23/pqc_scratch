@@ -1,0 +1,5 @@
+{
+    "device": "danmini_doorbell",
+    "threshold_percentile": 95,
+    "threshold": 0.0005717613967135549
+}

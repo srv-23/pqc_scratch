@@ -1,0 +1,5 @@
+{
+    "device": "samsung_webcam",
+    "threshold_percentile": 95,
+    "threshold": 0.0014294344000518322
+}

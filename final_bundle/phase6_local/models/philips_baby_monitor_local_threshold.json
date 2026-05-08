@@ -1,0 +1,5 @@
+{
+    "device": "philips_baby_monitor",
+    "threshold": 0.001058277441188693,
+    "method": "F1-maximizing search on val benign+attack"
+}

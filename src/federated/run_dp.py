@@ -19,8 +19,8 @@ from src.federated.fl_client_dp import SimpleMLP, create_dp_client, get_paramete
 
 # ── Config ────────────────────────────────────────────────────────────────────
 BASE_DIR      = os.path.join("N-BaIoT", "fl_clients")
-NUM_ROUNDS    = 5
-NOISE_MULT    = 0.8
+NUM_ROUNDS    = 10
+NOISE_MULT    = 0.3
 MAX_GRAD_NORM = 1.0
 DELTA         = 1e-5
 DEVICE        = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -163,7 +163,7 @@ if __name__ == "__main__":
     print("=" * 60)
     print(" Differentially-Private Federated Learning")
     print(f" Clients: {len(CLIENTS)}  Rounds: {NUM_ROUNDS}")
-    print(f" Noise: {NOISE_MULT}  Clip: {MAX_GRAD_NORM}  δ={DELTA:.0e}")
+    print(f" Noise: {NOISE_MULT}  Clip: {MAX_GRAD_NORM}  δ={DELTA:.0e}  (ε-target ≈ lower = more private)")
     print("=" * 60)
 
     print("\nLoading clients …")

@@ -12,8 +12,9 @@ import json
 import os
 from typing import List, Optional, Tuple, Dict, Union
 
+import numpy as np
 import flwr as fl
-from flwr.common import Metrics, FitRes, EvaluateRes, Parameters
+from flwr.common import Metrics, FitRes, EvaluateRes, Parameters, parameters_to_ndarrays
 from flwr.server.client_proxy import ClientProxy
 
 
@@ -30,9 +31,13 @@ _round_log: List[dict] = []
 
 class LoggingFedAvg(fl.server.strategy.FedAvg):
     """
-    FedAvg that writes aggregated accuracy and loss to disk after every round.
+    FedAvg that writes aggregated accuracy and loss to disk after every round
+    and saves the final global model weights on the last round.
     """
 
+    def __init__(self, num_rounds: int = 5, **kwargs):
+        super().__init__(**kwargs)
+        self.num_rounds = num_rounds
     def aggregate_fit(
         self,
         server_round: int,
@@ -68,6 +73,18 @@ class LoggingFedAvg(fl.server.strategy.FedAvg):
             "total_samples": total,
         })
         _flush_log()
+
+        # Save global model weights on the final round
+        if aggregated[0] is not None and server_round == self.num_rounds:
+            try:
+                import numpy as np
+                params = parameters_to_ndarrays(aggregated[0])
+                save_path = os.path.join(LOG_DIR, "global_model_weights.npz")
+                np.savez(save_path, *params)
+                print(f"[SERVER] Final global model saved → {save_path}")
+            except Exception as e:
+                print(f"[SERVER] Could not save global model: {e}")
+
         return aggregated
 
     def aggregate_evaluate(
@@ -111,6 +128,7 @@ def _flush_log():
 
 def start_server(num_rounds: int = 5, server_address: str = "127.0.0.1:8080"):
     strategy = LoggingFedAvg(
+        num_rounds=num_rounds,
         fraction_fit=1.0,
         fraction_evaluate=1.0,
         min_fit_clients=5,

@@ -1,0 +1,72 @@
+[
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Median": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Krum": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Reputation": {
+            "avg_accuracy": 0.018180100687406022
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Median": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Krum": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Reputation": {
+            "avg_accuracy": 0.018180100687406022
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Median": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Krum": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Reputation": {
+            "avg_accuracy": 0.018180100687406022
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Median": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Krum": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Reputation": {
+            "avg_accuracy": 0.018180100687406022
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Median": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Krum": {
+            "avg_accuracy": 0.018180100687406022
+        },
+        "Reputation": {
+            "avg_accuracy": 0.018180100687406022
+        }
+    }
+]

@@ -1,0 +1,10 @@
+{
+    "project": "PQC-IoT Sentinel",
+    "outputs": {
+        "phase5_results": "outputs/phase5_autoencoder/phase5_results.csv",
+        "phase10_summary": null,
+        "preprocessing": "outputs/final_processed/preprocessing_summary.csv"
+    },
+    "final_bundle_dir": "final_bundle",
+    "final_report": "outputs/phase11_final\\final_report.txt"
+}

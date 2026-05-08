@@ -37,7 +37,7 @@ from sklearn.metrics import (
 # CONFIG
 # =============================================================================
 BASE_DIR   = os.path.join("N-BaIoT", "processed")   # canonical data source
-OUTPUT_DIR = os.path.join("outputs", "phase6_local")
+OUTPUT_DIR = os.path.join("outputs", "local_models")
 
 DEVICE_FOLDERS = [
     "danmini_doorbell",
@@ -145,7 +145,7 @@ def compute_metrics(y_true, y_pred, y_score):
 all_results = []
 
 print(f"\n{'='*60}")
-print(f"  Phase 6 — Local Device Models")
+print(f"  Local Device Models")
 print(f"  BASE_DIR : {os.path.abspath(BASE_DIR).replace(chr(92), '/')}")
 print(f"  OUTPUT   : {os.path.abspath(OUTPUT_DIR).replace(chr(92), '/')}")
 print(f"{'='*60}\n")
@@ -275,13 +275,13 @@ for device in DEVICE_FOLDERS:
 # =============================================================================
 if all_results:
     summary_df = pd.DataFrame(all_results)
-    summary_df.to_csv(os.path.join(OUTPUT_DIR, "phase6_local_summary.csv"),
+    summary_df.to_csv(os.path.join(OUTPUT_DIR, "local_models_summary.csv"),
                       index=False)
-    with open(os.path.join(OUTPUT_DIR, "phase6_local_summary.json"), "w") as f:
+    with open(os.path.join(OUTPUT_DIR, "local_models_summary.json"), "w") as f:
         json.dump(all_results, f, indent=4)
 
     print(f"\n{'='*60}")
-    print(f"  Phase 6 complete. {len(all_results)}/{len(DEVICE_FOLDERS)} devices trained.")
+    print(f"  Local validation complete. {len(all_results)}/{len(DEVICE_FOLDERS)} devices trained.")
     cols = ["device", "f1", "precision", "recall", "roc_auc",
             "false_positives", "false_negatives"]
     print(summary_df[[c for c in cols if c in summary_df.columns]].to_string(index=False))

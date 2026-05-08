@@ -14,9 +14,14 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 from datetime import datetime
 
-# Strip ANSI colour/cursor escape sequences from subprocess output
-# Robust regex for ESC [ ... m or ESC [ ... K etc.
-_ANSI_RE = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]|\r')
+# Strip ANSI colour/cursor escape sequences from subprocess output.
+# Also catches orphaned [NNm] bracket codes left when ESC is eaten by Windows pipes.
+_ANSI_RE = re.compile(
+    r'\x1b\[[0-9;]*[A-Za-z]'   # ESC [ ... letter  (standard CSI)
+    r'|\x9b[0-9;]*[A-Za-z]'     # C1 CSI sequences
+    r'|\[\d[0-9;]*m'            # orphaned [92m] [0m] without ESC
+    r'|\r'                       # carriage return
+)
 # Safely decode only literal \uXXXX sequences (avoids corrupting Windows paths)
 _UNICODE_ESCAPE_RE = re.compile(r'\\u([0-9a-fA-F]{4})')
 
@@ -117,7 +122,7 @@ STAGES = [
         "desc":  "Bundle all results into final outputs/",
         "icon":  "📦",
         "color": "#FFB74D",
-        "script": os.path.join(ROOT, "src", "finalize", "packaging.py"),
+        "script": os.path.join(ROOT, "src", "finalize", "finalize_package.py"),
     },
 ]
 

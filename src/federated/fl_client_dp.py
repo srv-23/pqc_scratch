@@ -8,6 +8,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 from opacus import PrivacyEngine
+from sklearn.preprocessing import StandardScaler
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -28,14 +29,25 @@ class SimpleMLP(nn.Module):
         return self.net(x)
 
 
-def load_client_data(data_path):
+def load_client_data(data_path, scaler=None):
+    """Load CSV, drop meta columns, and apply StandardScaler normalization.
+    If scaler is None, fit a new one on this data and return it.
+    If scaler is provided, transform using that scaler (for val/test sets).
+    """
     df = pd.read_csv(data_path)
-    X = df.drop(columns=["label"]).values.astype(np.float32)
+    META = {"label", "device_id", "client_id", "attack_type"}
+    feat_cols = [c for c in df.columns if c not in META]
+    X = df[feat_cols].values.astype(np.float32)
     y = df["label"].values.astype(np.int64)
-    return X, y
+    if scaler is None:
+        scaler = StandardScaler()
+        X = scaler.fit_transform(X).astype(np.float32)
+    else:
+        X = scaler.transform(X).astype(np.float32)
+    return X, y, scaler
 
 
-def get_dataloader(X, y, batch_size=64, shuffle=True):
+def get_dataloader(X, y, batch_size=256, shuffle=True):
     dataset = TensorDataset(torch.tensor(X), torch.tensor(y))
     return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)
 
@@ -127,11 +139,13 @@ class DPClient:
 
 
 def create_dp_client(train_path, val_path, client_name,
-                     noise_multiplier=0.8, max_grad_norm=1.0):
-    """Build a DP client from pre-split train.csv and val.csv."""
-    X_train, y_train = load_client_data(train_path)
-    X_val,   y_val   = load_client_data(val_path)
-    input_dim        = X_train.shape[1]
+                     noise_multiplier=0.3, max_grad_norm=1.0):
+    """Build a DP client from pre-split train.csv and val.csv.
+    Scaler is fit on train data and reused for val to prevent data leakage.
+    """
+    X_train, y_train, scaler = load_client_data(train_path, scaler=None)
+    X_val,   y_val,   _      = load_client_data(val_path,   scaler=scaler)
+    input_dim   = X_train.shape[1]
     trainloader = get_dataloader(X_train, y_train)
     valloader   = get_dataloader(X_val,   y_val,   shuffle=False)
     model = SimpleMLP(input_dim=input_dim).to(DEVICE)

@@ -12,7 +12,7 @@ from sklearn.metrics import classification_report, confusion_matrix, accuracy_sc
 # =========================
 # Reads from the canonical processed data produced by preprocess_nbaiot.py
 BASE_DIR    = os.path.join("N-BaIoT", "processed")
-OUTPUT_DIR  = os.path.join("outputs", "phase5_autoencoder")
+OUTPUT_DIR  = os.path.join("outputs", "autoencoder_baseline")
 DEVICE_FOLDERS = [
     "danmini_doorbell",
     "ecobee_thermostat",
@@ -24,7 +24,7 @@ DEVICE_FOLDERS = [
 RANDOM_STATE = 42
 BATCH_SIZE = 256
 EPOCHS = 40
-THRESHOLD_PERCENTILE = 95
+# Threshold is found by maximising F1 on the validation set (no fixed percentile)
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUTPUT_DIR, "models"), exist_ok=True)
@@ -71,6 +71,24 @@ def reconstruction_errors(model, X):
     X_pred = model.predict(X, verbose=0)
     errors = np.mean(np.square(X - X_pred), axis=1)
     return errors
+
+
+def find_best_threshold(errors, y_true, n_candidates=200):
+    """Search for the reconstruction-error threshold that maximises F1 on the
+    validation set. Searches over n_candidates evenly-spaced cutoffs between
+    the 1st and 99th percentile of the error distribution."""
+    lo, hi = np.percentile(errors, 1), np.percentile(errors, 99)
+    best_f1, best_thresh = -1.0, lo
+    for t in np.linspace(lo, hi, n_candidates):
+        preds = (errors > t).astype(int)
+        tp = np.sum((preds == 1) & (y_true == 1))
+        fp = np.sum((preds == 1) & (y_true == 0))
+        fn = np.sum((preds == 0) & (y_true == 1))
+        denom = 2 * tp + fp + fn
+        f1 = (2 * tp / denom) if denom > 0 else 0.0
+        if f1 > best_f1:
+            best_f1, best_thresh = f1, t
+    return float(best_thresh), float(best_f1)
 
 
 def evaluate_predictions(y_true, y_pred, y_score):
@@ -139,9 +157,10 @@ for device in DEVICE_FOLDERS:
             verbose=2
         )
 
-        # Threshold from benign validation reconstruction errors
-        val_errors = reconstruction_errors(model, X_val_benign)
-        threshold = float(np.percentile(val_errors, THRESHOLD_PERCENTILE))
+        # Find F1-maximising threshold on the full val set (benign + attack)
+        val_errors_all = reconstruction_errors(model, X_val)
+        threshold, val_f1 = find_best_threshold(val_errors_all, y_val)
+        print(f"  Best threshold={threshold:.6f}  val_F1={val_f1:.4f}")
 
         # Evaluate on test set
         test_errors = reconstruction_errors(model, X_test)
@@ -158,9 +177,10 @@ for device in DEVICE_FOLDERS:
         threshold_path = os.path.join(OUTPUT_DIR, "models", f"{device}_threshold.json")
         with open(threshold_path, "w") as f:
             json.dump({
-                "device": device,
-                "threshold_percentile": THRESHOLD_PERCENTILE,
-                "threshold": threshold
+                "device":    device,
+                "threshold": threshold,
+                "method":    "f1_maximising",
+                "val_f1":    val_f1,
             }, f, indent=4)
 
         # Save predictions
@@ -195,12 +215,12 @@ for device in DEVICE_FOLDERS:
 # Overall summary
 if all_results:
     results_df = pd.DataFrame(all_results)
-    results_df.to_csv(os.path.join(OUTPUT_DIR, "phase5_results.csv"), index=False)
+    results_df.to_csv(os.path.join(OUTPUT_DIR, "autoencoder_results.csv"), index=False)
 
-    with open(os.path.join(OUTPUT_DIR, "phase5_results.json"), "w") as f:
+    with open(os.path.join(OUTPUT_DIR, "autoencoder_results.json"), "w") as f:
         json.dump(all_results, f, indent=4)
 
-    print("\n=== Phase 5 completed successfully ===")
+    print("\n=== Autoencoder training completed successfully ===")
     print(results_df)
 else:
     print("\n[ERROR] No results were generated.")

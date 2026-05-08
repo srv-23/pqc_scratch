@@ -35,7 +35,7 @@ from sklearn.metrics import (
 )
 
 # ── Config ─────────────────────────────────────────────────────────────────────
-OUT_DIR = "outputs/phase11_evaluation"
+OUT_DIR = "outputs/evaluation"
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUT_DIR, "plots"), exist_ok=True)
 
@@ -46,8 +46,8 @@ DEVICES = [
 
 # Where each method's predictions live
 PRED_SOURCES = {
-    "Centralized (Autoencoder)": "outputs/phase5_autoencoder/predictions",
-    "Local Validation":          "outputs/phase6_local/predictions",
+    "Centralized (Autoencoder)": "outputs/autoencoder_baseline/predictions",
+    "Local Validation":          "outputs/local_models/predictions",
 }
 
 sns.set_theme(style="whitegrid", palette="muted", font_scale=1.05)
@@ -104,7 +104,7 @@ def save_confusion_matrix(y_true, y_pred, title, path):
 
 # ── 1. Per-method prediction-based metrics ─────────────────────────────────────
 print("\n" + "="*60)
-print("  Phase 11 — Evaluation and Experiments")
+print("  Evaluation and Experiments")
 print("="*60)
 
 all_rows = []
@@ -290,9 +290,9 @@ if all_rows:
     print(ablation.to_string(index=False))
 
     # Full results
-    full_path = os.path.join(OUT_DIR, "phase11_summary.csv")
+    full_path = os.path.join(OUT_DIR, "evaluation_summary.csv")
     full_df.to_csv(full_path, index=False)
-    full_df.to_json(os.path.join(OUT_DIR, "phase11_summary.json"),
+    full_df.to_json(os.path.join(OUT_DIR, "evaluation_summary.json"),
                     orient="records", indent=4)
 
     # Accuracy comparison bar chart across methods
@@ -312,6 +312,6 @@ if all_rows:
         print(f"  [PLOT] Ablation accuracy chart")
 
 print("\n" + "="*60)
-print(f"  Phase 11 complete.")
+print(f"  Evaluation complete.")
 print(f"  Results → {os.path.abspath(OUT_DIR)}")
 print("="*60)

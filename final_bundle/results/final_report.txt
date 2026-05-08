@@ -1,0 +1,62 @@
+PQC-IoT Sentinel — Final Project Report
+
+==================================================
+
+
+Project: Post-Quantum Cryptography for IoT Intrusion Detection
+
+Pipeline: EDA → Preprocessing → Autoencoder → Federated Learning (PQC + DP)
+
+
+--- Preprocessing Summary ---
+
+                   device                                           source_file                                                  train_path                                                  val_path                                                  test_path  features  train_rows  val_rows  test_rows
+         danmini_doorbell          N-BaIoT\processed\danmini_doorbell\train.csv          outputs\final_processed\danmini_doorbell\train.csv          outputs\final_processed\danmini_doorbell\val.csv          outputs\final_processed\danmini_doorbell\test.csv       115       23191      4970       4970
+        ecobee_thermostat         N-BaIoT\processed\ecobee_thermostat\train.csv         outputs\final_processed\ecobee_thermostat\train.csv         outputs\final_processed\ecobee_thermostat\val.csv         outputs\final_processed\ecobee_thermostat\test.csv       115        7342      1574       1574
+     philips_baby_monitor      N-BaIoT\processed\philips_baby_monitor\train.csv      outputs\final_processed\philips_baby_monitor\train.csv      outputs\final_processed\philips_baby_monitor\val.csv      outputs\final_processed\philips_baby_monitor\test.csv       115       93193     19970      19970
+provision_security_camera N-BaIoT\processed\provision_security_camera\train.csv outputs\final_processed\provision_security_camera\train.csv outputs\final_processed\provision_security_camera\val.csv outputs\final_processed\provision_security_camera\test.csv       115       31307      6709       6709
+           samsung_webcam            N-BaIoT\processed\samsung_webcam\train.csv            outputs\final_processed\samsung_webcam\train.csv            outputs\final_processed\samsung_webcam\val.csv            outputs\final_processed\samsung_webcam\test.csv       115       28042      6009       6009
+
+
+
+--- Autoencoder Baseline (Phase 5) ---
+
+                   device                                                                    model_path                                                             threshold_path                                                                  prediction_path  threshold                confusion_matrix  accuracy  precision   recall       f1  roc_auc  true_positives  true_negatives  false_positives  false_negatives
+         danmini_doorbell          outputs\phase5_autoencoder\models\danmini_doorbell_autoencoder.keras          outputs\phase5_autoencoder\models\danmini_doorbell_threshold.json          outputs\phase5_autoencoder\predictions\danmini_doorbell_predictions.csv   0.000572      [[4693, 262], [0, 484375]]  0.999465   0.999459 1.000000 0.999730 0.999011          484375            4693              262                0
+        ecobee_thermostat         outputs\phase5_autoencoder\models\ecobee_thermostat_autoencoder.keras         outputs\phase5_autoencoder\models\ecobee_thermostat_threshold.json         outputs\phase5_autoencoder\predictions\ecobee_thermostat_predictions.csv   0.002670       [[1254, 58], [0, 411382]]  0.999859   0.999859 1.000000 0.999930 0.999261          411382            1254               58                0
+     philips_baby_monitor      outputs\phase5_autoencoder\models\philips_baby_monitor_autoencoder.keras      outputs\phase5_autoencoder\models\philips_baby_monitor_threshold.json      outputs\phase5_autoencoder\predictions\philips_baby_monitor_predictions.csv   0.000425    [[16603, 921], [14, 461705]]  0.998049   0.998009 0.999970 0.998988 0.990255          461705           16603              921               14
+provision_security_camera outputs\phase5_autoencoder\models\provision_security_camera_autoencoder.keras outputs\phase5_autoencoder\models\provision_security_camera_threshold.json outputs\phase5_autoencoder\predictions\provision_security_camera_predictions.csv   0.004062 [[5910, 306], [104030, 279023]]  0.731969   0.998905 0.728419 0.842484 0.948798          279023            5910              306           104030
+           samsung_webcam            outputs\phase5_autoencoder\models\samsung_webcam_autoencoder.keras            outputs\phase5_autoencoder\models\samsung_webcam_threshold.json            outputs\phase5_autoencoder\predictions\samsung_webcam_predictions.csv   0.001429      [[4951, 264], [3, 161533]]  0.998399   0.998368 0.999981 0.999174 0.981448          161533            4951              264                3
+
+
+
+--- Local Device Models (Phase 6) ---
+
+                   device                                                                    model_path                                                                thresh_path                                                                  pred_path  threshold  accuracy  precision   recall       f1  roc_auc  true_positives  true_negatives  false_positives  false_negatives
+         danmini_doorbell          outputs\phase6_local\models\danmini_doorbell_local_autoencoder.keras          outputs\phase6_local\models\danmini_doorbell_local_threshold.json          outputs\phase6_local\predictions\danmini_doorbell_predictions.csv   0.001761  0.999912   0.999911 1.000000 0.999956 0.999093          484375            4912               43                0
+        ecobee_thermostat         outputs\phase6_local\models\ecobee_thermostat_local_autoencoder.keras         outputs\phase6_local\models\ecobee_thermostat_local_threshold.json         outputs\phase6_local\predictions\ecobee_thermostat_predictions.csv   0.002973  0.999622   0.999638 0.999983 0.999810 0.973012          411375            1163              149                7
+     philips_baby_monitor      outputs\phase6_local\models\philips_baby_monitor_local_autoencoder.keras      outputs\phase6_local\models\philips_baby_monitor_local_threshold.json      outputs\phase6_local\predictions\philips_baby_monitor_predictions.csv   0.001058  0.998397   0.998415 0.999924 0.999169 0.991590          461684           16791              733               35
+provision_security_camera outputs\phase6_local\models\provision_security_camera_local_autoencoder.keras outputs\phase6_local\models\provision_security_camera_local_threshold.json outputs\phase6_local\predictions\provision_security_camera_predictions.csv   0.001062  0.996249   0.996206 0.999997 0.998098 0.938493          383052            4757             1459                1
+           samsung_webcam            outputs\phase6_local\models\samsung_webcam_local_autoencoder.keras            outputs\phase6_local\models\samsung_webcam_local_threshold.json            outputs\phase6_local\predictions\samsung_webcam_predictions.csv   0.002227  0.998645   0.998646 0.999957 0.999301 0.973785          161529            4996              219                7
+
+
+
+--- Ablation Study (Phase 11) ---
+
+                   method  accuracy     f1  precision  recall  epsilon  sign_ms  verify_ms
+Centralized (Autoencoder)    0.9455 0.9681     0.9989  0.9457      NaN      NaN        NaN
+                  FL + DP    0.0194    NaN        NaN     NaN   0.7125      NaN        NaN
+                 FL + PQC    1.0000    NaN        NaN     NaN      NaN  82.1986    20.7868
+     FL + Robust (FedAvg)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
+       FL + Robust (Krum)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
+     FL + Robust (Median)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
+ FL + Robust (Reputation)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
+         Local Validation    0.9986 0.9993     0.9986  1.0000      NaN      NaN        NaN
+
+
+
+Note: FL+DP accuracy reflects privacy-utility tradeoff under noise_mult=0.8
+
+      FL+PQC sign/verify times are Dilithium2 cryptographic overhead (ms)
+
+      Epsilon = cumulative DP privacy budget after 5 rounds

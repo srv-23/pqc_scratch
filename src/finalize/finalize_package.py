@@ -9,12 +9,14 @@ import seaborn as sns
 # CONFIG
 # =========================
 PROJECT_ROOT     = "."
-OUTPUT_DIR       = "outputs/phase11_final"
+OUTPUT_DIR       = "outputs/final_results"
 FINAL_BUNDLE_DIR = "final_bundle"
 
-PHASE10_SUMMARY    = "outputs/phase10_evaluation/phase10_summary.csv"
-PHASE5_RESULTS     = "outputs/phase5_autoencoder/phase5_results.csv"
-PREPROCESS_SUMMARY = "outputs/final_processed/preprocessing_summary.csv"   # corrected path
+PHASE11_EVAL_DIR   = "outputs/evaluation"
+PHASE11_SUMMARY    = "outputs/evaluation/ablation_table.csv"
+PHASE5_RESULTS     = "outputs/autoencoder_baseline/autoencoder_results.csv"
+PHASE6_SUMMARY     = "outputs/local_models/local_models_summary.csv"
+PREPROCESS_SUMMARY = "outputs/final_processed/preprocessing_summary.csv"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUTPUT_DIR, "plots"),  exist_ok=True)
@@ -46,11 +48,21 @@ def load_csv_if_exists(path):
 def plot_metric_comparison(df, metric, save_path, title):
     if df.empty or metric not in df.columns:
         return
-    plt.figure(figsize=(10, 5))
-    hue_col = "method" if "method" in df.columns else None
-    sns.barplot(data=df, x="device", y=metric, hue=hue_col)
+    # Auto-detect x-axis column: prefer 'method', fall back to 'device'
+    if "method" in df.columns:
+        x_col = "method"
+    elif "device" in df.columns:
+        x_col = "device"
+    else:
+        x_col = df.columns[0]
+    # Drop rows where the metric is NaN
+    plot_df = df.dropna(subset=[metric]).copy()
+    if plot_df.empty:
+        return
+    plt.figure(figsize=(12, 5))
+    sns.barplot(data=plot_df, x=x_col, y=metric)
     plt.title(title)
-    plt.xticks(rotation=30, ha="right")
+    plt.xticks(rotation=35, ha="right")
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
     plt.close()
@@ -66,17 +78,23 @@ def write_text_report(path, text):
 # LOAD DATA
 # =========================
 print("\nLoading data...")
-phase10_df = load_csv_if_exists(PHASE10_SUMMARY)
+phase11_df = load_csv_if_exists(PHASE11_SUMMARY)
 phase5_df  = load_csv_if_exists(PHASE5_RESULTS)
+phase6_df  = load_csv_if_exists(PHASE6_SUMMARY)
 prep_df    = load_csv_if_exists(PREPROCESS_SUMMARY)
 
 # =========================
 # SAVE TABLES
 # =========================
 print("\nSaving clean tables...")
-if not phase10_df.empty:
-    p = os.path.join(OUTPUT_DIR, "tables", "phase10_summary_clean.csv")
-    phase10_df.to_csv(p, index=False)
+if not phase11_df.empty:
+    p = os.path.join(OUTPUT_DIR, "tables", "ablation_table_clean.csv")
+    phase11_df.to_csv(p, index=False)
+    print(f"  [TABLE] {p}")
+
+if not phase6_df.empty:
+    p = os.path.join(OUTPUT_DIR, "tables", "phase6_local_summary_clean.csv")
+    phase6_df.to_csv(p, index=False)
     print(f"  [TABLE] {p}")
 
 if not phase5_df.empty:
@@ -94,31 +112,24 @@ if not prep_df.empty:
 # =========================
 print("\nGenerating plots...")
 plot_metric_comparison(
-    phase10_df, "accuracy",
+    phase11_df, "accuracy",
     os.path.join(OUTPUT_DIR, "plots", "accuracy_comparison.png"),
-    "Accuracy Comparison Across Devices",
+    "Accuracy Comparison Across Methods",
 )
 
 plot_metric_comparison(
-    phase10_df, "f1",
+    phase11_df, "f1",
     os.path.join(OUTPUT_DIR, "plots", "f1_comparison.png"),
-    "F1 Score Comparison Across Devices",
+    "F1 Score Comparison Across Methods",
 )
 
-if not phase10_df.empty and "false_positive_rate" in phase10_df.columns:
-    plot_metric_comparison(
-        phase10_df, "false_positive_rate",
-        os.path.join(OUTPUT_DIR, "plots", "fpr_comparison.png"),
-        "False Positive Rate (lower is better)",
-    )
-
-if not phase10_df.empty and "epsilon" in phase10_df.columns:
-    eps_df = phase10_df.dropna(subset=["epsilon"])
+if not phase11_df.empty and "epsilon" in phase11_df.columns:
+    eps_df = phase11_df.dropna(subset=["epsilon"])
     if not eps_df.empty:
         plt.figure(figsize=(10, 5))
         hue_col = "method" if "method" in eps_df.columns else None
-        sns.barplot(data=eps_df, x="device", y="epsilon", hue=hue_col, color="coral")
-        plt.title("DP Privacy Budget (epsilon) per Device  [lower = more private]")
+        sns.barplot(data=eps_df, x=eps_df.index, y="epsilon", color="coral")
+        plt.title("DP Privacy Budget (epsilon) per Method  [lower = more private]")
         plt.xticks(rotation=30, ha="right")
         plt.tight_layout()
         p = os.path.join(OUTPUT_DIR, "plots", "epsilon_comparison.png")
@@ -147,15 +158,19 @@ if not phase5_df.empty:
     report_lines.append(phase5_df.to_string(index=False))
     report_lines.append("\n")
 
-if not phase10_df.empty:
-    report_lines.append("\n--- Phase 10 Evaluation Summary ---\n")
-    cols = [c for c in ["device","method","accuracy","false_positive_rate","epsilon"] if c in phase10_df.columns]
-    report_lines.append(phase10_df[cols].to_string(index=False))
+if not phase6_df.empty:
+    report_lines.append("\n--- Local Device Models (Phase 6) ---\n")
+    report_lines.append(phase6_df.to_string(index=False))
     report_lines.append("\n")
-    report_lines.append("\nNote: Validation data is benign-only (anomaly detection baseline).\n")
-    report_lines.append("      Accuracy reflects correct benign classification rate.\n")
-    report_lines.append("      False Positive Rate = fraction of benign traffic incorrectly flagged.\n")
-    report_lines.append("      Epsilon = DP privacy budget consumed (lower = stronger privacy).\n")
+
+if not phase11_df.empty:
+    report_lines.append("\n--- Ablation Study (Phase 11) ---\n")
+    cols = [c for c in ["method","accuracy","f1","precision","recall","epsilon","sign_ms","verify_ms"] if c in phase11_df.columns]
+    report_lines.append(phase11_df[cols].to_string(index=False))
+    report_lines.append("\n")
+    report_lines.append("\nNote: FL+DP accuracy reflects privacy-utility tradeoff under noise_mult=0.8\n")
+    report_lines.append("      FL+PQC sign/verify times are Dilithium2 cryptographic overhead (ms)\n")
+    report_lines.append("      Epsilon = cumulative DP privacy budget after 5 rounds\n")
 
 report_path = os.path.join(OUTPUT_DIR, "final_report.txt")
 write_text_report(report_path, "\n".join(report_lines))
@@ -166,11 +181,14 @@ print(f"  [REPORT] {report_path}")
 # =========================
 print("\nBuilding final bundle...")
 bundle_structure = [
-    ("outputs/phase11_final",                 os.path.join(FINAL_BUNDLE_DIR, "results")),
-    ("src",                                   os.path.join(FINAL_BUNDLE_DIR, "src_backup")),
-    ("outputs/phase10_evaluation/plots",      os.path.join(FINAL_BUNDLE_DIR, "evaluation_plots")),
-    ("outputs/pqc_logs",                      os.path.join(FINAL_BUNDLE_DIR, "pqc_logs")),
-    ("outputs/dp_logs",                       os.path.join(FINAL_BUNDLE_DIR, "dp_logs")),
+    ("outputs/final_results",              os.path.join(FINAL_BUNDLE_DIR, "results")),
+    ("src",                                os.path.join(FINAL_BUNDLE_DIR, "src_backup")),
+    ("outputs/evaluation",                 os.path.join(FINAL_BUNDLE_DIR, "evaluation")),
+    ("outputs/local_models",               os.path.join(FINAL_BUNDLE_DIR, "local_models")),
+    ("outputs/pqc_logs",                   os.path.join(FINAL_BUNDLE_DIR, "pqc_logs")),
+    ("outputs/dp_logs",                    os.path.join(FINAL_BUNDLE_DIR, "dp_logs")),
+    ("outputs/robust_logs",                os.path.join(FINAL_BUNDLE_DIR, "robust_logs")),
+    ("outputs/autoencoder_baseline",       os.path.join(FINAL_BUNDLE_DIR, "autoencoder_baseline")),
 ]
 
 for src_dir, dst_dir in bundle_structure:
@@ -187,8 +205,10 @@ manifest = {
     "project": "PQC-IoT Sentinel",
     "outputs": {
         "phase5_results":    PHASE5_RESULTS     if os.path.exists(PHASE5_RESULTS)     else None,
-        "phase10_summary":   PHASE10_SUMMARY    if os.path.exists(PHASE10_SUMMARY)    else None,
+        "phase6_summary":    PHASE6_SUMMARY     if os.path.exists(PHASE6_SUMMARY)     else None,
+        "ablation_table":    PHASE11_SUMMARY    if os.path.exists(PHASE11_SUMMARY)    else None,
         "preprocessing":     PREPROCESS_SUMMARY if os.path.exists(PREPROCESS_SUMMARY) else None,
+        "evaluation_dir":    PHASE11_EVAL_DIR   if os.path.exists(PHASE11_EVAL_DIR)   else None,
     },
     "final_bundle_dir": FINAL_BUNDLE_DIR,
     "final_report":     report_path,

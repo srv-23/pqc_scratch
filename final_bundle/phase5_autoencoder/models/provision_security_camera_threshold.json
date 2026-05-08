@@ -1,0 +1,5 @@
+{
+    "device": "provision_security_camera",
+    "threshold_percentile": 95,
+    "threshold": 0.0040616923943161964
+}
