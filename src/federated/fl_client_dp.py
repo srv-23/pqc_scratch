@@ -29,22 +29,38 @@ class SimpleMLP(nn.Module):
         return self.net(x)
 
 
-def load_client_data(data_path, scaler=None):
-    """Load CSV, drop meta columns, and apply StandardScaler normalization.
-    If scaler is None, fit a new one on this data and return it.
-    If scaler is provided, transform using that scaler (for val/test sets).
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
     """
-    df = pd.read_csv(data_path)
-    META = {"label", "device_id", "client_id", "attack_type"}
-    feat_cols = [c for c in df.columns if c not in META]
-    X = df[feat_cols].values.astype(np.float32)
-    y = df["label"].values.astype(np.int64)
-    if scaler is None:
-        scaler = StandardScaler()
-        X = scaler.fit_transform(X).astype(np.float32)
-    else:
-        X = scaler.transform(X).astype(np.float32)
-    return X, y, scaler
+    Load benign.csv + attack.csv, balance 1:1, shuffle, split, normalize.
+    Returns (X_train, y_train, X_val, y_val).
+    """
+    meta = {"label", "device_id", "client_id", "attack_type"}
+
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(X_a), size=len(X_b), replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a])
+    y = np.concatenate([y_b, y_a])
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    scaler = StandardScaler()
+    X_tr = scaler.fit_transform(X_tr).astype(np.float32)
+    X_va = scaler.transform(X_va).astype(np.float32)
+    return X_tr, y_tr, X_va, y_va
 
 
 def get_dataloader(X, y, batch_size=256, shuffle=True):
@@ -138,13 +154,12 @@ class DPClient:
         return float(total_loss), len(self.valloader.dataset), float(accuracy), float(epsilon)
 
 
-def create_dp_client(train_path, val_path, client_name,
+def create_dp_client(device_dir, client_name,
                      noise_multiplier=0.3, max_grad_norm=1.0):
-    """Build a DP client from pre-split train.csv and val.csv.
-    Scaler is fit on train data and reused for val to prevent data leakage.
+    """Build a DP client from a processed device directory.
+    Loads balanced benign+attack labeled data, normalises, splits 80/20.
     """
-    X_train, y_train, scaler = load_client_data(train_path, scaler=None)
-    X_val,   y_val,   _      = load_client_data(val_path,   scaler=scaler)
+    X_train, y_train, X_val, y_val = load_labeled_data(device_dir)
     input_dim   = X_train.shape[1]
     trainloader = get_dataloader(X_train, y_train)
     valloader   = get_dataloader(X_val,   y_val,   shuffle=False)

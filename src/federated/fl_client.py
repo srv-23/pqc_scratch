@@ -46,14 +46,37 @@ class SimpleMLP(nn.Module):
 # DATA LOADING  — uses pre-split train.csv and val.csv
 # =============================================================================
 
-def load_split(csv_path: str):
-    """Load a CSV, drop meta columns, return (X: float32, y: int64)."""
-    df   = pd.read_csv(csv_path)
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
+    """Load benign.csv + attack.csv, balance 1:1, shuffle, split, normalize.
+    Returns (X_train, y_train, X_val, y_val).
+    """
     meta = {"label", "device_id", "client_id", "attack_type"}
-    feat = [c for c in df.columns if c not in meta]
-    X    = df[feat].values.astype(np.float32)
-    y    = df["label"].values.astype(np.int64)
-    return X, y
+
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(X_a), size=len(X_b), replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a])
+    y = np.concatenate([y_b, y_a])
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    scaler = StandardScaler()
+    X_tr = scaler.fit_transform(X_tr).astype(np.float32)
+    X_va = scaler.transform(X_va).astype(np.float32)
+    return X_tr, y_tr, X_va, y_va
 
 
 def get_dataloader(X, y, batch_size=256, shuffle=True):
@@ -131,26 +154,16 @@ class IoTClient(fl.client.NumPyClient):
 # FACTORY
 # =============================================================================
 
-def create_client(train_path: str, val_path: str, batch_size: int = 256):
+def create_client(device_dir: str, batch_size: int = 256):
     """
-    Build a Flower client from pre-split train.csv and val.csv.
-    Scaler is fit on train data and reused for val to prevent data leakage.
-    Data stays local — only weights are ever sent to the server.
+    Build a Flower client from a processed device directory.
+    Loads balanced benign+attack data, normalises, splits 80/20.
     """
-    X_train, y_train = load_split(train_path)
-    X_val,   y_val   = load_split(val_path)
-
-    # Normalize: fit on train, apply to val (no leakage)
-    scaler  = StandardScaler()
-    X_train = scaler.fit_transform(X_train).astype(np.float32)
-    X_val   = scaler.transform(X_val).astype(np.float32)
-
+    X_train, y_train, X_val, y_val = load_labeled_data(device_dir)
     trainloader = get_dataloader(X_train, y_train, batch_size, shuffle=True)
     valloader   = get_dataloader(X_val,   y_val,   batch_size, shuffle=False)
-
     input_dim = X_train.shape[1]
     model     = SimpleMLP(input_dim=input_dim).to(DEVICE)
-
     return IoTClient(model, trainloader, valloader).to_client()
 
 
@@ -159,15 +172,14 @@ def create_client(train_path: str, val_path: str, batch_size: int = 256):
 # =============================================================================
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print("Usage: python fl_client.py <train_csv> <val_csv> [server_address]")
+    if len(sys.argv) < 2:
+        print("Usage: python fl_client.py <device_dir> [server_address]")
         sys.exit(1)
 
-    train_csv      = sys.argv[1]
-    val_csv        = sys.argv[2]
-    server_address = sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1:8080"
+    device_dir     = sys.argv[1]
+    server_address = sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1:8080"
 
-    # Use forward slashes to avoid \t \f \v rendering as control chars in terminal
-    print(f"Starting Flower client\n  train={train_csv.replace(chr(92), '/')}\n  val  ={val_csv.replace(chr(92), '/')}")
-    client = create_client(train_csv, val_csv)
+    print(f"Starting Flower client\n  device_dir={device_dir.replace(chr(92), '/')}")
+    client = create_client(device_dir)
     fl.client.start_client(server_address=server_address, client=client)
+

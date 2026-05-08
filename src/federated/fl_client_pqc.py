@@ -36,23 +36,49 @@ class SimpleMLP(nn.Module):
         )
     def forward(self, x): return self.net(x)
 
-
 # ── Data ─────────────────────────────────────────────────────────────────────
-def load_split(path, scaler=None):
-    """Load CSV, drop meta columns, apply StandardScaler.
-    Fit scaler on train; pass fitted scaler for val.
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
     """
-    df   = pd.read_csv(path)
+    Load benign.csv + attack.csv from a processed device directory.
+    Balances classes 1:1 (under-samples attack to match benign count).
+    Shuffles and splits into (X_train, y_train, X_val, y_val).
+    Applies StandardScaler fit on train, transform on val.
+    """
     meta = {"label", "device_id", "client_id", "attack_type"}
-    feat = [c for c in df.columns if c not in meta]
-    X    = df[feat].values.astype(np.float32)
-    y    = df["label"].values.astype(np.int64)
-    if scaler is None:
-        scaler = StandardScaler()
-        X = scaler.fit_transform(X).astype(np.float32)
-    else:
-        X = scaler.transform(X).astype(np.float32)
-    return X, y, scaler
+
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    # Under-sample attack to match benign count (1:1 balance)
+    rng = np.random.default_rng(seed)
+    n = len(X_b)
+    idx = rng.choice(len(X_a), size=n, replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a], axis=0)
+    y = np.concatenate([y_b, y_a], axis=0)
+
+    # Shuffle
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    # Train/val split
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    # Normalize: fit on train
+    scaler = StandardScaler()
+    X_tr = scaler.fit_transform(X_tr).astype(np.float32)
+    X_va = scaler.transform(X_va).astype(np.float32)
+
+    return X_tr, y_tr, X_va, y_va
+
 
 def get_dataloader(X, y, batch_size=256, shuffle=True):
     return DataLoader(TensorDataset(torch.tensor(X), torch.tensor(y)),
@@ -164,16 +190,11 @@ class PQCClient(fl.client.NumPyClient):
 
 
 # ── Factory ──────────────────────────────────────────────────────────────────
-def create_numpy_client(train_path, client_name, val_path=None, server_kem_pk=None):
-    """Build a PQC client. Scaler fit on train, applied to val."""
-    X_tr, y_tr, scaler = load_split(train_path, scaler=None)
-    if val_path and os.path.exists(val_path):
-        X_va, y_va, _ = load_split(val_path, scaler=scaler)
-    else:
-        # Fallback: internal 80/20 split of train data
-        split = int(0.8 * len(X_tr))
-        X_va, y_va = X_tr[split:], y_tr[split:]
-        X_tr, y_tr = X_tr[:split], y_tr[:split]
+def create_numpy_client(device_dir, client_name, server_kem_pk=None, **kwargs):
+    """Build a PQC client from a processed device directory.
+    Loads balanced benign+attack data, normalises, splits 80/20.
+    """
+    X_tr, y_tr, X_va, y_va = load_labeled_data(device_dir)
     trainloader = get_dataloader(X_tr, y_tr)
     valloader   = get_dataloader(X_va, y_va, shuffle=False)
     model       = SimpleMLP(X_tr.shape[1]).to(DEVICE)

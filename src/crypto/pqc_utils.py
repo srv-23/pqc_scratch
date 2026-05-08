@@ -65,8 +65,8 @@ class PQCManager:
             raise ImportError("No KEM backend available.")
         if self.backend == "oqs":
             ciphertext, shared_secret = self.kem.encap_secret(public_key)
-        else:  # kyber_py: Kyber512.enc(pk) -> (c, K)
-            ciphertext, shared_secret = self.kem.enc(public_key)
+        else:  # kyber_py: Kyber512.encaps(pk) -> (K, c)  note: shared_secret first!
+            shared_secret, ciphertext = self.kem.encaps(public_key)
         return ciphertext, shared_secret
 
     def decapsulate(self, ciphertext, secret_key=None):
@@ -75,8 +75,8 @@ class PQCManager:
         sk = secret_key or self._sk
         if self.backend == "oqs":
             shared_secret = self.kem.decap_secret(ciphertext)
-        else:  # kyber_py: Kyber512.dec(sk, c) -> K
-            shared_secret = self.kem.dec(sk, ciphertext)
+        else:  # kyber_py: Kyber512.decaps(sk, c) -> K
+            shared_secret = self.kem.decaps(sk, ciphertext)
         return shared_secret
 
 

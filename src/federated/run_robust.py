@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 # ── Config ────────────────────────────────────────────────────────────────────
-BASE_DIR       = os.path.join("N-BaIoT", "fl_clients")
+BASE_DIR       = os.path.join("N-BaIoT", "processed")
 LOG_DIR        = os.path.join("outputs", "robust_logs")
 NUM_ROUNDS     = 10
 POISON_FRAC    = 0.4      # fraction of clients that are poisoned
@@ -41,11 +41,11 @@ KRUM_F         = 1        # number of Byzantine clients Krum tolerates
 DEVICE         = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLIENTS = [
-    ("client_1__danmini_doorbell",          "danmini"),
-    ("client_2__ecobee_thermostat",         "ecobee"),
-    ("client_3__philips_baby_monitor",      "philips"),
-    ("client_4__provision_security_camera", "provision"),
-    ("client_5__samsung_webcam",            "samsung"),
+    ("danmini_doorbell",          "danmini"),
+    ("ecobee_thermostat",         "ecobee"),
+    ("philips_baby_monitor",      "philips"),
+    ("provision_security_camera", "provision"),
+    ("samsung_webcam",            "samsung"),
 ]
 N_CLIENTS  = len(CLIENTS)
 N_POISON   = max(1, int(N_CLIENTS * POISON_FRAC))   # last N_POISON clients are poisoned
@@ -66,21 +66,37 @@ class SimpleMLP(nn.Module):
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
-def load_split(path, scaler=None):
-    """Load CSV, drop meta columns, normalize with StandardScaler.
-    Returns (X, y, fitted_scaler). Pass scaler=fitted to transform val.
-    """
-    df   = pd.read_csv(path)
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
+    """Load benign.csv + attack.csv, balance 1:1, shuffle, split, normalize."""
     meta = {"label", "device_id", "client_id", "attack_type"}
-    feat = [c for c in df.columns if c not in meta]
-    X    = df[feat].values.astype(np.float32)
-    y    = df["label"].values.astype(np.int64)
-    if scaler is None:
-        scaler = StandardScaler()
-        X = scaler.fit_transform(X).astype(np.float32)
-    else:
-        X = scaler.transform(X).astype(np.float32)
-    return X, y, scaler
+
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(X_a), size=len(X_b), replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a])
+    y = np.concatenate([y_b, y_a])
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    from sklearn.preprocessing import StandardScaler
+    sc = StandardScaler()
+    X_tr = sc.fit_transform(X_tr).astype(np.float32)
+    X_va = sc.transform(X_va).astype(np.float32)
+    return X_tr, y_tr, X_va, y_va
+
 
 def make_loader(X, y, bs=256, shuffle=True):
     return DataLoader(TensorDataset(torch.tensor(X), torch.tensor(y)),
@@ -305,14 +321,11 @@ if __name__ == "__main__":
     client_data = []
     input_dim   = None
     for folder, name in CLIENTS:
-        train_path = os.path.join(BASE_DIR, folder, "train.csv")
-        val_path   = os.path.join(BASE_DIR, folder, "val.csv")
-        for p in (train_path, val_path):
-            if not os.path.exists(p):
-                print(f"  [ERROR] Missing: {p}"); sys.exit(1)
+        device_dir = os.path.join(BASE_DIR, folder)
+        if not os.path.exists(os.path.join(device_dir, "benign.csv")):
+            print(f"  [ERROR] Missing: {device_dir}/benign.csv"); sys.exit(1)
 
-        X_tr, y_tr, scaler = load_split(train_path, scaler=None)
-        X_va, y_va, _      = load_split(val_path,   scaler=scaler)
+        X_tr, y_tr, X_va, y_va = load_labeled_data(device_dir)
         if input_dim is None:
             input_dim = X_tr.shape[1]
 

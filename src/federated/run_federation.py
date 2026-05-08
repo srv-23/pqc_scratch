@@ -17,19 +17,19 @@ import subprocess
 import sys
 import time
 
-BASE_DIR      = os.path.join("N-BaIoT", "fl_clients")
+BASE_DIR      = os.path.join("N-BaIoT", "processed")
 SERVER_SCRIPT = os.path.join("src", "federated", "fl_server.py")
 CLIENT_SCRIPT = os.path.join("src", "federated", "fl_client.py")
 SERVER_ADDR   = "127.0.0.1:8080"
 NUM_ROUNDS    = 5
-SERVER_BOOT_WAIT = 12   # seconds to wait for server to be ready
+SERVER_BOOT_WAIT = 12
 
 CLIENTS = [
-    "client_1__danmini_doorbell",
-    "client_2__ecobee_thermostat",
-    "client_3__philips_baby_monitor",
-    "client_4__provision_security_camera",
-    "client_5__samsung_webcam",
+    "danmini_doorbell",
+    "ecobee_thermostat",
+    "philips_baby_monitor",
+    "provision_security_camera",
+    "samsung_webcam",
 ]
 
 
@@ -43,18 +43,15 @@ def run_server():
     )
 
 
-def run_client(client_folder: str):
-    train_path = os.path.join(BASE_DIR, client_folder, "train.csv")
-    val_path   = os.path.join(BASE_DIR, client_folder, "val.csv")
+def run_client(device_folder: str):
+    device_dir = os.path.join(BASE_DIR, device_folder)
+    if not os.path.exists(os.path.join(device_dir, "benign.csv")):
+        print(f"  [ERROR] Missing data: {device_dir}")
+        return None
 
-    for p in (train_path, val_path):
-        if not os.path.exists(p):
-            print(f"  [ERROR] Missing data file: {p}")
-            return None
-
-    print(f"  Launching client: {client_folder}")
+    print(f"  Launching client: {device_folder}")
     return subprocess.Popen(
-        [sys.executable, CLIENT_SCRIPT, train_path, val_path, SERVER_ADDR],
+        [sys.executable, CLIENT_SCRIPT, device_dir, SERVER_ADDR],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

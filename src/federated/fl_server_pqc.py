@@ -26,16 +26,16 @@ from src.federated.fl_client_pqc import (
 )
 
 # ── Config ────────────────────────────────────────────────────────────────────
-BASE_DIR   = os.path.join("N-BaIoT", "fl_clients")
+BASE_DIR   = os.path.join("N-BaIoT", "processed")
 NUM_ROUNDS = 10
 DEVICE     = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLIENTS = [
-    ("client_1__danmini_doorbell",          "danmini"),
-    ("client_2__ecobee_thermostat",         "ecobee"),
-    ("client_3__philips_baby_monitor",      "philips"),
-    ("client_4__provision_security_camera", "provision"),
-    ("client_5__samsung_webcam",            "samsung"),
+    ("danmini_doorbell",          "danmini"),
+    ("ecobee_thermostat",         "ecobee"),
+    ("philips_baby_monitor",      "philips"),
+    ("provision_security_camera", "provision"),
+    ("samsung_webcam",            "samsung"),
 ]
 
 
@@ -166,13 +166,11 @@ if __name__ == "__main__":
     input_dim    = None
 
     for folder, name in CLIENTS:
-        train_path = os.path.join(BASE_DIR, folder, "train.csv")
-        val_path   = os.path.join(BASE_DIR, folder, "val.csv")
-        if not os.path.exists(train_path):
-            print(f"  [ERROR] Missing: {train_path}")
+        device_dir = os.path.join(BASE_DIR, folder)
+        if not os.path.exists(os.path.join(device_dir, "benign.csv")):
+            print(f"  [ERROR] Missing: {device_dir}/benign.csv")
             sys.exit(1)
-        client = create_numpy_client(train_path, name,
-                                     val_path=val_path,
+        client = create_numpy_client(device_dir, name,
                                      server_kem_pk=server_kem_pk)
         n_train = len(client.trainloader.dataset)
         n_val   = len(client.valloader.dataset)
