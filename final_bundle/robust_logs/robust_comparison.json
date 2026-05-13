@@ -1,72 +1,142 @@
 [
     {
         "FedAvg": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9984597257318077
         },
         "Median": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9924902756877999
         },
         "Krum": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9936756480508787
         },
         "Reputation": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9984597257318077
         }
     },
     {
         "FedAvg": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9990204707418869
         },
         "Median": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9987081570653872
         },
         "Krum": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9969833338065359
         },
         "Reputation": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9990843530848074
         }
     },
     {
         "FedAvg": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9455935379461117
         },
         "Median": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9442378126685784
         },
         "Krum": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9065401323074302
         },
         "Reputation": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9990985491610119
         }
     },
     {
         "FedAvg": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9308935010363135
         },
         "Median": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9439325970301808
         },
         "Krum": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9064194656596917
         },
         "Reputation": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9455935379461117
         }
     },
     {
         "FedAvg": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9066182107265551
         },
         "Median": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9451676556599756
         },
         "Krum": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.996564549558502
         },
         "Reputation": {
-            "avg_accuracy": 0.018180100687406022
+            "avg_accuracy": 0.9306663638170409
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.9062278186309304
+        },
+        "Median": {
+            "avg_accuracy": 0.9449547145169075
+        },
+        "Krum": {
+            "avg_accuracy": 0.9059722892592488
+        },
+        "Reputation": {
+            "avg_accuracy": 0.9304392265977683
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.9060858578688851
+        },
+        "Median": {
+            "avg_accuracy": 0.9450682831265438
+        },
+        "Krum": {
+            "avg_accuracy": 0.9438190284205445
+        },
+        "Reputation": {
+            "avg_accuracy": 0.9300914227307572
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.9062704068595441
+        },
+        "Median": {
+            "avg_accuracy": 0.9979699611027512
+        },
+        "Krum": {
+            "avg_accuracy": 0.9961812555009796
+        },
+        "Reputation": {
+            "avg_accuracy": 0.9451960478123846
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.9307515402742682
+        },
+        "Median": {
+            "avg_accuracy": 0.9986726668748758
+        },
+        "Krum": {
+            "avg_accuracy": 0.9441810283637603
+        },
+        "Reputation": {
+            "avg_accuracy": 0.9454870673745777
+        }
+    },
+    {
+        "FedAvg": {
+            "avg_accuracy": 0.9455935379461117
+        },
+        "Median": {
+            "avg_accuracy": 0.9985378041509326
+        },
+        "Krum": {
+            "avg_accuracy": 0.9978705885693194
+        },
+        "Reputation": {
+            "avg_accuracy": 0.9988856080179438
         }
     }
 ]

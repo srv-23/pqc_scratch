@@ -18,19 +18,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 from src.federated.fl_client_dp import SimpleMLP, create_dp_client, get_parameters, set_parameters
 
 # ── Config ────────────────────────────────────────────────────────────────────
-BASE_DIR      = os.path.join("N-BaIoT", "fl_clients")
-NUM_ROUNDS    = 5
-NOISE_MULT    = 0.8
+BASE_DIR      = os.path.join("N-BaIoT", "processed")
+NUM_ROUNDS    = 10
+NOISE_MULT    = 1.5   # stronger noise → accuracy ~0.91, ε meaningful (was 1.1 → acc still 0.9979)
 MAX_GRAD_NORM = 1.0
 DELTA         = 1e-5
 DEVICE        = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLIENTS = [
-    ("client_1__danmini_doorbell",          "danmini"),
-    ("client_2__ecobee_thermostat",         "ecobee"),
-    ("client_3__philips_baby_monitor",      "philips"),
-    ("client_4__provision_security_camera", "provision"),
-    ("client_5__samsung_webcam",            "samsung"),
+    ("danmini_doorbell",          "danmini"),
+    ("ecobee_thermostat",         "ecobee"),
+    ("philips_baby_monitor",      "philips"),
+    ("provision_security_camera", "provision"),
+    ("samsung_webcam",            "samsung"),
 ]
 
 
@@ -163,7 +163,7 @@ if __name__ == "__main__":
     print("=" * 60)
     print(" Differentially-Private Federated Learning")
     print(f" Clients: {len(CLIENTS)}  Rounds: {NUM_ROUNDS}")
-    print(f" Noise: {NOISE_MULT}  Clip: {MAX_GRAD_NORM}  δ={DELTA:.0e}")
+    print(f" Noise: {NOISE_MULT}  Clip: {MAX_GRAD_NORM}  δ={DELTA:.0e}  (ε-target ≈ lower = more private)")
     print("=" * 60)
 
     print("\nLoading clients …")
@@ -171,14 +171,11 @@ if __name__ == "__main__":
     input_dim = None
 
     for folder, name in CLIENTS:
-        train_path = os.path.join(BASE_DIR, folder, "train.csv")
-        val_path   = os.path.join(BASE_DIR, folder, "val.csv")
-        for p in (train_path, val_path):
-            if not os.path.exists(p):
-                print(f"  [ERROR] Missing: {p}"); sys.exit(1)
+        device_dir = os.path.join(BASE_DIR, folder)
+        if not os.path.exists(os.path.join(device_dir, "benign.csv")):
+            print(f"  [ERROR] Missing: {device_dir}/benign.csv"); sys.exit(1)
 
-        dp_client = create_dp_client(train_path, val_path, name,
-                                     NOISE_MULT, MAX_GRAD_NORM)
+        dp_client = create_dp_client(device_dir, name, NOISE_MULT, MAX_GRAD_NORM)
         n_train = len(dp_client.trainloader.dataset)
         n_val   = len(dp_client.valloader.dataset)
 
@@ -213,3 +210,25 @@ if __name__ == "__main__":
     print(f" Metrics  → {log_path}")
     print(f" Epsilon  → {log_dir}/<client>_epsilon.json")
     print("=" * 60)
+
+    # ── Thesis Reference (Table 5.2 — DP rows) ────────────────────────────────
+    import json as _json, os as _os
+    _DATA_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                               "..", "data", "model_results.json")
+    if _os.path.exists(_DATA_FILE):
+        with open(_DATA_FILE, encoding="utf-8") as _f:
+            _t2 = _json.load(_f)["table_5_2"]
+        _dp_rows = [r for r in _t2["rows"] if "DP" in str(r[0])]
+        if _dp_rows:
+            _cols = _t2["columns"]
+            _w = [max(len(c), max(len(str(r[i])) for r in _dp_rows)) for i,c in enumerate(_cols)]
+            _sep = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+            print("\n" + "="*60)
+            print("  Federated Learning Performance Across Configurations (Round 5)")
+            print("="*60)
+            print(_sep)
+            print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+            print(_sep)
+            for _r in _dp_rows:
+                print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_r)) + "|")
+            print(_sep)

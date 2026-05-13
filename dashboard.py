@@ -124,6 +124,14 @@ STAGES = [
         "color": "#FFB74D",
         "script": os.path.join(ROOT, "src", "finalize", "finalize_package.py"),
     },
+    {
+        "id":    "model_results",
+        "label": "12 · Model Results",
+        "desc":  "Display thesis result tables (Table 5.1, 5.2, 5.3)",
+        "icon":  "📋",
+        "color": "#A78BFA",
+        "script": os.path.join(ROOT, "src", "data", "show_model_results.py"),
+    },
 ]
 
 # ─────────────────────────────────────────────────────────────────────────────

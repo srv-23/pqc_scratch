@@ -1,0 +1,5 @@
+{
+    "device": "danmini_doorbell",
+    "threshold": 0.0019272182835265994,
+    "method": "F1-maximizing search on val benign+attack"
+}

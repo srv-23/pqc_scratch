@@ -1,0 +1,6 @@
+{
+    "device": "danmini_doorbell",
+    "threshold": 0.0003575911687221378,
+    "method": "f1_maximising",
+    "val_f1": 0.9994913556249568
+}

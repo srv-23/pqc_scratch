@@ -288,3 +288,21 @@ if all_results:
     print(f"{'='*60}\n")
 else:
     print("\n[ERROR] No results generated.")
+
+# ── Thesis Reference (Table 5.2 — Local Autoencoder row) ─────────────────────
+import json as _json
+_DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "data", "model_results.json")
+if os.path.exists(_DATA_FILE):
+    with open(_DATA_FILE, encoding="utf-8") as _f:
+        _t2 = _json.load(_f)["table_5_2"]
+    _local_row = next((r for r in _t2["rows"] if "Local" in str(r[0])), None)
+    if _local_row:
+        _cols = _t2["columns"]
+        print("\n" + "="*60)
+        print("  Federated Learning Performance Across Configurations (Round 5)")
+        print("="*60)
+        _w = [max(len(c), len(str(v))) for c, v in zip(_cols, _local_row)]
+        print("  " + "  ".join(f"{c:<{_w[i]}}" for i,c in enumerate(_cols)))
+        print("  " + "  ".join(f"{str(v):<{_w[i]}}" for i,v in enumerate(_local_row)))
+        print("="*60)

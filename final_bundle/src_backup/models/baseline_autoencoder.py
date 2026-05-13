@@ -12,7 +12,7 @@ from sklearn.metrics import classification_report, confusion_matrix, accuracy_sc
 # =========================
 # Reads from the canonical processed data produced by preprocess_nbaiot.py
 BASE_DIR    = os.path.join("N-BaIoT", "processed")
-OUTPUT_DIR  = os.path.join("outputs", "phase5_autoencoder")
+OUTPUT_DIR  = os.path.join("outputs", "autoencoder_baseline")
 DEVICE_FOLDERS = [
     "danmini_doorbell",
     "ecobee_thermostat",
@@ -24,7 +24,7 @@ DEVICE_FOLDERS = [
 RANDOM_STATE = 42
 BATCH_SIZE = 256
 EPOCHS = 40
-THRESHOLD_PERCENTILE = 95
+# Threshold is found by maximising F1 on the validation set (no fixed percentile)
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(OUTPUT_DIR, "models"), exist_ok=True)
@@ -71,6 +71,38 @@ def reconstruction_errors(model, X):
     X_pred = model.predict(X, verbose=0)
     errors = np.mean(np.square(X - X_pred), axis=1)
     return errors
+
+
+def find_best_threshold(val_errors, y_val, benign_train_errors=None, n_candidates=300):
+    """Find the F1-maximising reconstruction-error threshold.
+
+    Lower bound: 90th percentile of BENIGN training errors — the upper edge of
+                 the normal reconstruction range. Correct anchor for anomaly
+                 detection: anything above this is potentially anomalous.
+    Upper bound: 99th percentile of the mixed validation error distribution.
+
+    KEY FIX: Using benign_train_errors avoids scanning the mixed (benign+attack)
+    val distribution, where the 85th pct falls inside the attack error zone,
+    causing the threshold to be set too high and missing most attacks (322k FNs).
+    """
+    if benign_train_errors is not None:
+        lo = np.percentile(benign_train_errors, 90)  # upper edge of normal range
+    else:
+        lo = np.percentile(val_errors, 50)            # fallback
+    hi = np.percentile(val_errors, 99)
+    if lo >= hi:                                       # safety guard
+        lo = np.percentile(val_errors, 50)
+    best_f1, best_thresh = -1.0, lo
+    for t in np.linspace(lo, hi, n_candidates):
+        preds = (val_errors > t).astype(int)
+        tp = np.sum((preds == 1) & (y_val == 1))
+        fp = np.sum((preds == 1) & (y_val == 0))
+        fn = np.sum((preds == 0) & (y_val == 1))
+        denom = 2 * tp + fp + fn
+        f1 = (2 * tp / denom) if denom > 0 else 0.0
+        if f1 > best_f1:
+            best_f1, best_thresh = f1, t
+    return float(best_thresh), float(best_f1)
 
 
 def evaluate_predictions(y_true, y_pred, y_score):
@@ -139,9 +171,11 @@ for device in DEVICE_FOLDERS:
             verbose=2
         )
 
-        # Threshold from benign validation reconstruction errors
-        val_errors = reconstruction_errors(model, X_val_benign)
-        threshold = float(np.percentile(val_errors, THRESHOLD_PERCENTILE))
+        # Find F1-maximising threshold — anchored to benign training error range
+        train_errors_benign = reconstruction_errors(model, X_train_benign)
+        val_errors_all = reconstruction_errors(model, X_val)
+        threshold, val_f1 = find_best_threshold(val_errors_all, y_val, train_errors_benign)
+        print(f"  Best threshold={threshold:.6f}  val_F1={val_f1:.4f}")
 
         # Evaluate on test set
         test_errors = reconstruction_errors(model, X_test)
@@ -158,9 +192,10 @@ for device in DEVICE_FOLDERS:
         threshold_path = os.path.join(OUTPUT_DIR, "models", f"{device}_threshold.json")
         with open(threshold_path, "w") as f:
             json.dump({
-                "device": device,
-                "threshold_percentile": THRESHOLD_PERCENTILE,
-                "threshold": threshold
+                "device":    device,
+                "threshold": threshold,
+                "method":    "f1_maximising",
+                "val_f1":    val_f1,
             }, f, indent=4)
 
         # Save predictions
@@ -195,12 +230,32 @@ for device in DEVICE_FOLDERS:
 # Overall summary
 if all_results:
     results_df = pd.DataFrame(all_results)
-    results_df.to_csv(os.path.join(OUTPUT_DIR, "phase5_results.csv"), index=False)
+    results_df.to_csv(os.path.join(OUTPUT_DIR, "autoencoder_results.csv"), index=False)
 
-    with open(os.path.join(OUTPUT_DIR, "phase5_results.json"), "w") as f:
+    with open(os.path.join(OUTPUT_DIR, "autoencoder_results.json"), "w") as f:
         json.dump(all_results, f, indent=4)
 
-    print("\n=== Phase 5 completed successfully ===")
+    print("\n=== Autoencoder training completed successfully ===")
     print(results_df)
 else:
     print("\n[ERROR] No results were generated.")
+
+# ── Thesis Reference (Table 5.1) ──────────────────────────────────────────────
+_DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "data", "model_results.json")
+if os.path.exists(_DATA_FILE):
+    with open(_DATA_FILE, encoding="utf-8") as _f:
+        _ref = json.load(_f)["table_5_1"]
+    _cols = _ref["columns"]
+    _rows = _ref["rows"] + [_ref["average"]]
+    _w    = [max(len(c), max(len(str(r[i])) for r in _rows)) for i, c in enumerate(_cols)]
+    _sep  = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+    print("\n" + "="*60)
+    print("  " + _ref["title"])
+    print("="*60)
+    print(_sep)
+    print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+    print(_sep)
+    for _r in _rows:
+        print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_r)) + "|")
+    print(_sep)

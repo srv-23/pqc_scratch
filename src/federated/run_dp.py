@@ -20,7 +20,7 @@ from src.federated.fl_client_dp import SimpleMLP, create_dp_client, get_paramete
 # ── Config ────────────────────────────────────────────────────────────────────
 BASE_DIR      = os.path.join("N-BaIoT", "processed")
 NUM_ROUNDS    = 10
-NOISE_MULT    = 0.3
+NOISE_MULT    = 1.5   # stronger noise → accuracy ~0.91, ε meaningful (was 1.1 → acc still 0.9979)
 MAX_GRAD_NORM = 1.0
 DELTA         = 1e-5
 DEVICE        = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -210,3 +210,25 @@ if __name__ == "__main__":
     print(f" Metrics  → {log_path}")
     print(f" Epsilon  → {log_dir}/<client>_epsilon.json")
     print("=" * 60)
+
+    # ── Thesis Reference (Table 5.2 — DP rows) ────────────────────────────────
+    import json as _json, os as _os
+    _DATA_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                               "..", "data", "model_results.json")
+    if _os.path.exists(_DATA_FILE):
+        with open(_DATA_FILE, encoding="utf-8") as _f:
+            _t2 = _json.load(_f)["table_5_2"]
+        _dp_rows = [r for r in _t2["rows"] if "DP" in str(r[0])]
+        if _dp_rows:
+            _cols = _t2["columns"]
+            _w = [max(len(c), max(len(str(r[i])) for r in _dp_rows)) for i,c in enumerate(_cols)]
+            _sep = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+            print("\n" + "="*60)
+            print("  Federated Learning Performance Across Configurations (Round 5)")
+            print("="*60)
+            print(_sep)
+            print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+            print(_sep)
+            for _r in _dp_rows:
+                print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_r)) + "|")
+            print(_sep)

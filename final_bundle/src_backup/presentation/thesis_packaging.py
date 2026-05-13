@@ -31,7 +31,7 @@ import matplotlib.gridspec as gridspec
 import seaborn as sns
 
 # ── Config ─────────────────────────────────────────────────────────────────────
-OUT_DIR    = "outputs/phase12_thesis"
+OUT_DIR    = "outputs/thesis_figures"
 BUNDLE_DIR = "thesis_bundle"
 
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -40,10 +40,10 @@ os.makedirs(os.path.join(OUT_DIR, "tables"), exist_ok=True)
 os.makedirs(BUNDLE_DIR, exist_ok=True)
 
 # Source files (from earlier phases)
-PHASE11_CSV  = "outputs/phase11_evaluation/phase11_summary.csv"
-ABLATION_CSV = "outputs/phase11_evaluation/ablation_table.csv"
-PHASE5_CSV   = "outputs/phase5_autoencoder/phase5_results.csv"
-PHASE6_CSV   = "outputs/phase6_local/phase6_local_summary.csv"
+EVAL_SUMMARY_CSV = "outputs/evaluation/evaluation_summary.csv"
+ABLATION_CSV = "outputs/evaluation/ablation_table.csv"
+PHASE5_CSV   = "outputs/autoencoder_baseline/autoencoder_results.csv"
+PHASE6_CSV   = "outputs/local_models/local_models_summary.csv"
 FL_LOG       = "outputs/fl_logs/federation_round_metrics.json"
 DP_LOG       = "outputs/dp_logs/dp_federation_metrics.json"
 PQC_LOG      = "outputs/pqc_logs/pqc_federation_metrics.json"
@@ -93,10 +93,10 @@ def save_fig(fig, name, tight=True):
 
 # ── Load data ──────────────────────────────────────────────────────────────────
 print("\n" + "="*60)
-print("  Phase 12 — Visualization and Reporting")
+print("  Visualization and Reporting")
 print("="*60 + "\n")
 
-phase11 = load_csv(PHASE11_CSV)
+eval_summary = load_csv(EVAL_SUMMARY_CSV)
 ablation = load_csv(ABLATION_CSV)
 phase5   = load_csv(PHASE5_CSV)
 phase6   = load_csv(PHASE6_CSV)
@@ -126,9 +126,9 @@ if not ablation.empty and "accuracy" in ablation.columns:
 
 
 # ── Fig 2: F1 Score grid per device ──────────────────────────────────────────
-if not phase11.empty and "f1" in phase11.columns:
+if not eval_summary.empty and "f1" in eval_summary.columns:
     print("\n[Fig 2] F1 per device")
-    f1_df = phase11[phase11["f1"].notna() & (phase11["device"] != "all")]
+    f1_df = eval_summary[eval_summary["f1"].notna() & (eval_summary["device"] != "all")]
     if not f1_df.empty:
         fig, ax = plt.subplots(figsize=(12, 5))
         pivot = f1_df.pivot_table(values="f1", index="device",
@@ -335,10 +335,10 @@ print(f"  [REPORT] {report_path}")
 # ── Bundle ────────────────────────────────────────────────────────────────────
 print("\n[Bundle] Building thesis bundle")
 bundle_items = [
-    ("outputs/phase12_thesis",           os.path.join(BUNDLE_DIR, "figures_and_tables")),
-    ("outputs/phase11_evaluation",       os.path.join(BUNDLE_DIR, "evaluation")),
-    ("outputs/phase5_autoencoder",       os.path.join(BUNDLE_DIR, "baseline_autoencoder")),
-    ("outputs/phase6_local",             os.path.join(BUNDLE_DIR, "local_models")),
+    ("outputs/thesis_figures",         os.path.join(BUNDLE_DIR, "figures_and_tables")),
+    ("outputs/evaluation",             os.path.join(BUNDLE_DIR, "evaluation")),
+    ("outputs/autoencoder_baseline",   os.path.join(BUNDLE_DIR, "baseline_autoencoder")),
+    ("outputs/local_models",           os.path.join(BUNDLE_DIR, "local_models")),
     ("outputs/pqc_logs",                 os.path.join(BUNDLE_DIR, "pqc_logs")),
     ("outputs/dp_logs",                  os.path.join(BUNDLE_DIR, "dp_logs")),
     ("outputs/robust_logs",              os.path.join(BUNDLE_DIR, "robust_logs")),

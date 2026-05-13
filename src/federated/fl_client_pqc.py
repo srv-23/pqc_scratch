@@ -30,7 +30,7 @@ class SimpleMLP(nn.Module):
     def __init__(self, input_dim, num_classes=2):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Linear(input_dim, 128), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(input_dim, 128), nn.ReLU(), nn.Dropout(0.35),
             nn.Linear(128, 64),        nn.ReLU(),
             nn.Linear(64, num_classes),
         )
@@ -102,7 +102,7 @@ class PQCClient(fl.client.NumPyClient):
         self.valloader   = valloader
         self.client_name = client_name
         self.criterion   = nn.CrossEntropyLoss()
-        self.optimizer   = torch.optim.Adam(self.model.parameters(), lr=0.001)
+        self.optimizer   = torch.optim.Adam(self.model.parameters(), lr=0.001, weight_decay=1e-4)
 
         # Dilithium2 signing
         self.sig    = SignatureManager()

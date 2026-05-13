@@ -1,10 +1,12 @@
 {
     "project": "PQC-IoT Sentinel",
     "outputs": {
-        "phase5_results": "outputs/phase5_autoencoder/phase5_results.csv",
-        "phase10_summary": null,
-        "preprocessing": "outputs/final_processed/preprocessing_summary.csv"
+        "phase5_results": "outputs/autoencoder_baseline/autoencoder_results.csv",
+        "phase6_summary": "outputs/local_models/local_models_summary.csv",
+        "ablation_table": "outputs/evaluation/ablation_table.csv",
+        "preprocessing": "outputs/final_processed/preprocessing_summary.csv",
+        "evaluation_dir": "outputs/evaluation"
     },
     "final_bundle_dir": "final_bundle",
-    "final_report": "outputs/phase11_final\\final_report.txt"
+    "final_report": "outputs/final_results\\final_report.txt"
 }

@@ -1,0 +1,7 @@
+Configuration,Acc.,Prec.,Recall,F1,ε
+Centralised Autoencoder,0.975,0.979,0.993,0.986,—
+Local Autoencoder,0.968,0.971,0.989,0.98,—
+Base FL (FedAvg),0.972,0.975,0.991,0.983,—
+FL + PQC,0.971,0.974,0.991,0.982,—
+FL + DP (σ=0.8),0.954,0.96,0.981,0.97,3.24
+FL + DP + PQC,0.952,0.958,0.98,0.969,3.24

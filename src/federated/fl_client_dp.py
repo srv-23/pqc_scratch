@@ -19,7 +19,7 @@ class SimpleMLP(nn.Module):
         self.net = nn.Sequential(
             nn.Linear(input_dim, 128),
             nn.ReLU(),
-            nn.Dropout(0.2),
+            nn.Dropout(0.3),
             nn.Linear(128, 64),
             nn.ReLU(),
             nn.Linear(64, num_classes),
@@ -92,7 +92,7 @@ class DPClient:
         self.epsilon_log = []
 
         # Opacus wraps model, optimizer, and dataloader
-        base_optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+        base_optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=1e-4)
         privacy_engine = PrivacyEngine()
         self.model, self.optimizer, self.trainloader = privacy_engine.make_private(
             module=model,

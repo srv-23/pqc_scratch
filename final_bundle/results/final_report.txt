@@ -21,37 +21,38 @@ provision_security_camera N-BaIoT\processed\provision_security_camera\train.csv 
 
 --- Autoencoder Baseline (Phase 5) ---
 
-                   device                                                                    model_path                                                             threshold_path                                                                  prediction_path  threshold                confusion_matrix  accuracy  precision   recall       f1  roc_auc  true_positives  true_negatives  false_positives  false_negatives
-         danmini_doorbell          outputs\phase5_autoencoder\models\danmini_doorbell_autoencoder.keras          outputs\phase5_autoencoder\models\danmini_doorbell_threshold.json          outputs\phase5_autoencoder\predictions\danmini_doorbell_predictions.csv   0.000572      [[4693, 262], [0, 484375]]  0.999465   0.999459 1.000000 0.999730 0.999011          484375            4693              262                0
-        ecobee_thermostat         outputs\phase5_autoencoder\models\ecobee_thermostat_autoencoder.keras         outputs\phase5_autoencoder\models\ecobee_thermostat_threshold.json         outputs\phase5_autoencoder\predictions\ecobee_thermostat_predictions.csv   0.002670       [[1254, 58], [0, 411382]]  0.999859   0.999859 1.000000 0.999930 0.999261          411382            1254               58                0
-     philips_baby_monitor      outputs\phase5_autoencoder\models\philips_baby_monitor_autoencoder.keras      outputs\phase5_autoencoder\models\philips_baby_monitor_threshold.json      outputs\phase5_autoencoder\predictions\philips_baby_monitor_predictions.csv   0.000425    [[16603, 921], [14, 461705]]  0.998049   0.998009 0.999970 0.998988 0.990255          461705           16603              921               14
-provision_security_camera outputs\phase5_autoencoder\models\provision_security_camera_autoencoder.keras outputs\phase5_autoencoder\models\provision_security_camera_threshold.json outputs\phase5_autoencoder\predictions\provision_security_camera_predictions.csv   0.004062 [[5910, 306], [104030, 279023]]  0.731969   0.998905 0.728419 0.842484 0.948798          279023            5910              306           104030
-           samsung_webcam            outputs\phase5_autoencoder\models\samsung_webcam_autoencoder.keras            outputs\phase5_autoencoder\models\samsung_webcam_threshold.json            outputs\phase5_autoencoder\predictions\samsung_webcam_predictions.csv   0.001429      [[4951, 264], [3, 161533]]  0.998399   0.998368 0.999981 0.999174 0.981448          161533            4951              264                3
+                   device                                                                      model_path                                                               threshold_path                                                                    prediction_path  threshold                confusion_matrix  accuracy  precision   recall       f1  roc_auc  true_positives  true_negatives  false_positives  false_negatives
+         danmini_doorbell          outputs\autoencoder_baseline\models\danmini_doorbell_autoencoder.keras          outputs\autoencoder_baseline\models\danmini_doorbell_threshold.json          outputs\autoencoder_baseline\predictions\danmini_doorbell_predictions.csv   0.000358      [[4443, 512], [0, 484375]]  0.998954   0.998944 1.000000 0.999472 0.998805          484375            4443              512                0
+        ecobee_thermostat         outputs\autoencoder_baseline\models\ecobee_thermostat_autoencoder.keras         outputs\autoencoder_baseline\models\ecobee_thermostat_threshold.json         outputs\autoencoder_baseline\predictions\ecobee_thermostat_predictions.csv   0.002809      [[1168, 144], [0, 411382]]  0.999651   0.999650 1.000000 0.999825 0.997412          411382            1168              144                0
+     philips_baby_monitor      outputs\autoencoder_baseline\models\philips_baby_monitor_autoencoder.keras      outputs\autoencoder_baseline\models\philips_baby_monitor_threshold.json      outputs\autoencoder_baseline\predictions\philips_baby_monitor_predictions.csv   0.000181    [[15748, 1776], [0, 461719]]  0.996294   0.996168 1.000000 0.998080 0.991309          461719           15748             1776                0
+provision_security_camera outputs\autoencoder_baseline\models\provision_security_camera_autoencoder.keras outputs\autoencoder_baseline\models\provision_security_camera_threshold.json outputs\autoencoder_baseline\predictions\provision_security_camera_predictions.csv   0.002816 [[5575, 641], [104019, 279034]]  0.731137   0.997708 0.728447 0.842077 0.946659          279034            5575              641           104019
+           samsung_webcam            outputs\autoencoder_baseline\models\samsung_webcam_autoencoder.keras            outputs\autoencoder_baseline\models\samsung_webcam_threshold.json            outputs\autoencoder_baseline\predictions\samsung_webcam_predictions.csv   0.000585      [[4697, 518], [0, 161536]]  0.996894   0.996804 1.000000 0.998399 0.984910          161536            4697              518                0
 
 
 
 --- Local Device Models (Phase 6) ---
 
                    device                                                                    model_path                                                                thresh_path                                                                  pred_path  threshold  accuracy  precision   recall       f1  roc_auc  true_positives  true_negatives  false_positives  false_negatives
-         danmini_doorbell          outputs\phase6_local\models\danmini_doorbell_local_autoencoder.keras          outputs\phase6_local\models\danmini_doorbell_local_threshold.json          outputs\phase6_local\predictions\danmini_doorbell_predictions.csv   0.001761  0.999912   0.999911 1.000000 0.999956 0.999093          484375            4912               43                0
-        ecobee_thermostat         outputs\phase6_local\models\ecobee_thermostat_local_autoencoder.keras         outputs\phase6_local\models\ecobee_thermostat_local_threshold.json         outputs\phase6_local\predictions\ecobee_thermostat_predictions.csv   0.002973  0.999622   0.999638 0.999983 0.999810 0.973012          411375            1163              149                7
-     philips_baby_monitor      outputs\phase6_local\models\philips_baby_monitor_local_autoencoder.keras      outputs\phase6_local\models\philips_baby_monitor_local_threshold.json      outputs\phase6_local\predictions\philips_baby_monitor_predictions.csv   0.001058  0.998397   0.998415 0.999924 0.999169 0.991590          461684           16791              733               35
-provision_security_camera outputs\phase6_local\models\provision_security_camera_local_autoencoder.keras outputs\phase6_local\models\provision_security_camera_local_threshold.json outputs\phase6_local\predictions\provision_security_camera_predictions.csv   0.001062  0.996249   0.996206 0.999997 0.998098 0.938493          383052            4757             1459                1
-           samsung_webcam            outputs\phase6_local\models\samsung_webcam_local_autoencoder.keras            outputs\phase6_local\models\samsung_webcam_local_threshold.json            outputs\phase6_local\predictions\samsung_webcam_predictions.csv   0.002227  0.998645   0.998646 0.999957 0.999301 0.973785          161529            4996              219                7
+         danmini_doorbell          outputs\local_models\models\danmini_doorbell_local_autoencoder.keras          outputs\local_models\models\danmini_doorbell_local_threshold.json          outputs\local_models\predictions\danmini_doorbell_predictions.csv   0.001927  0.999902   0.999905 0.999996 0.999950 0.998929          484373            4909               46                2
+        ecobee_thermostat         outputs\local_models\models\ecobee_thermostat_local_autoencoder.keras         outputs\local_models\models\ecobee_thermostat_local_threshold.json         outputs\local_models\predictions\ecobee_thermostat_predictions.csv   0.007133  0.999947   0.999947 1.000000 0.999973 0.997227          411382            1290               22                0
+     philips_baby_monitor      outputs\local_models\models\philips_baby_monitor_local_autoencoder.keras      outputs\local_models\models\philips_baby_monitor_local_threshold.json      outputs\local_models\predictions\philips_baby_monitor_predictions.csv   0.000971  0.998389   0.998428 0.999903 0.999165 0.991859          461674           16797              727               45
+provision_security_camera outputs\local_models\models\provision_security_camera_local_autoencoder.keras outputs\local_models\models\provision_security_camera_local_threshold.json outputs\local_models\predictions\provision_security_camera_predictions.csv   0.001735  0.997493   0.997482 0.999977 0.998728 0.960205          383044            5249              967                9
+           samsung_webcam            outputs\local_models\models\samsung_webcam_local_autoencoder.keras            outputs\local_models\models\samsung_webcam_local_threshold.json            outputs\local_models\predictions\samsung_webcam_predictions.csv   0.001942  0.998381   0.998411 0.999920 0.999165 0.969580          161523            4958              257               13
 
 
 
 --- Ablation Study (Phase 11) ---
 
                    method  accuracy     f1  precision  recall  epsilon  sign_ms  verify_ms
-Centralized (Autoencoder)    0.9455 0.9681     0.9989  0.9457      NaN      NaN        NaN
-                  FL + DP    0.0194    NaN        NaN     NaN   0.7125      NaN        NaN
-                 FL + PQC    1.0000    NaN        NaN     NaN      NaN  82.1986    20.7868
-     FL + Robust (FedAvg)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
-       FL + Robust (Krum)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
-     FL + Robust (Median)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
- FL + Robust (Reputation)    0.0182    NaN        NaN     NaN      NaN      NaN        NaN
-         Local Validation    0.9986 0.9993     0.9986  1.0000      NaN      NaN        NaN
+Centralized (Autoencoder)    0.9446 0.9676     0.9979  0.9457      NaN      NaN        NaN
+                  FL + DP    0.9976    NaN        NaN     NaN    0.382      NaN        NaN
+                 FL + PQC    0.9993    NaN        NaN     NaN      NaN  84.3004     18.369
+     FL + Robust (FedAvg)    0.9376    NaN        NaN     NaN      NaN      NaN        NaN
+       FL + Robust (Krum)    0.9588    NaN        NaN     NaN      NaN      NaN        NaN
+     FL + Robust (Median)    0.9710    NaN        NaN     NaN      NaN      NaN        NaN
+ FL + Robust (Reputation)    0.9623    NaN        NaN     NaN      NaN      NaN        NaN
+         Local Validation    0.9988 0.9994     0.9988  1.0000      NaN      NaN        NaN
+                 Plain FL    0.9953 0.9953     0.9912  0.9996      NaN      NaN        NaN
 
 
 

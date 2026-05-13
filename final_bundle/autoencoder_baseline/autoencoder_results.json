@@ -1,0 +1,132 @@
+[
+    {
+        "device": "danmini_doorbell",
+        "model_path": "outputs\\autoencoder_baseline\\models\\danmini_doorbell_autoencoder.keras",
+        "threshold_path": "outputs\\autoencoder_baseline\\models\\danmini_doorbell_threshold.json",
+        "prediction_path": "outputs\\autoencoder_baseline\\predictions\\danmini_doorbell_predictions.csv",
+        "threshold": 0.0003575911687221378,
+        "confusion_matrix": [
+            [
+                4443,
+                512
+            ],
+            [
+                0,
+                484375
+            ]
+        ],
+        "accuracy": 0.998953671346535,
+        "precision": 0.9989440838793369,
+        "recall": 1.0,
+        "f1": 0.9994717630527143,
+        "roc_auc": 0.9988050818137431,
+        "true_positives": 484375,
+        "true_negatives": 4443,
+        "false_positives": 512,
+        "false_negatives": 0
+    },
+    {
+        "device": "ecobee_thermostat",
+        "model_path": "outputs\\autoencoder_baseline\\models\\ecobee_thermostat_autoencoder.keras",
+        "threshold_path": "outputs\\autoencoder_baseline\\models\\ecobee_thermostat_threshold.json",
+        "prediction_path": "outputs\\autoencoder_baseline\\predictions\\ecobee_thermostat_predictions.csv",
+        "threshold": 0.0028087703976780176,
+        "confusion_matrix": [
+            [
+                1168,
+                144
+            ],
+            [
+                0,
+                411382
+            ]
+        ],
+        "accuracy": 0.9996510731922441,
+        "precision": 0.9996500828623222,
+        "recall": 1.0,
+        "f1": 0.9998250108153037,
+        "roc_auc": 0.9974122788047807,
+        "true_positives": 411382,
+        "true_negatives": 1168,
+        "false_positives": 144,
+        "false_negatives": 0
+    },
+    {
+        "device": "philips_baby_monitor",
+        "model_path": "outputs\\autoencoder_baseline\\models\\philips_baby_monitor_autoencoder.keras",
+        "threshold_path": "outputs\\autoencoder_baseline\\models\\philips_baby_monitor_threshold.json",
+        "prediction_path": "outputs\\autoencoder_baseline\\predictions\\philips_baby_monitor_predictions.csv",
+        "threshold": 0.0001812633272493258,
+        "confusion_matrix": [
+            [
+                15748,
+                1776
+            ],
+            [
+                0,
+                461719
+            ]
+        ],
+        "accuracy": 0.9962941555745206,
+        "precision": 0.996168243454622,
+        "recall": 1.0,
+        "f1": 0.9980804440918534,
+        "roc_auc": 0.9913086730017233,
+        "true_positives": 461719,
+        "true_negatives": 15748,
+        "false_positives": 1776,
+        "false_negatives": 0
+    },
+    {
+        "device": "provision_security_camera",
+        "model_path": "outputs\\autoencoder_baseline\\models\\provision_security_camera_autoencoder.keras",
+        "threshold_path": "outputs\\autoencoder_baseline\\models\\provision_security_camera_threshold.json",
+        "prediction_path": "outputs\\autoencoder_baseline\\predictions\\provision_security_camera_predictions.csv",
+        "threshold": 0.0028162591625005007,
+        "confusion_matrix": [
+            [
+                5575,
+                641
+            ],
+            [
+                104019,
+                279034
+            ]
+        ],
+        "accuracy": 0.7311370800140776,
+        "precision": 0.9977080539912399,
+        "recall": 0.7284474994321934,
+        "f1": 0.8420769908620128,
+        "roc_auc": 0.94665850876186,
+        "true_positives": 279034,
+        "true_negatives": 5575,
+        "false_positives": 641,
+        "false_negatives": 104019
+    },
+    {
+        "device": "samsung_webcam",
+        "model_path": "outputs\\autoencoder_baseline\\models\\samsung_webcam_autoencoder.keras",
+        "threshold_path": "outputs\\autoencoder_baseline\\models\\samsung_webcam_threshold.json",
+        "prediction_path": "outputs\\autoencoder_baseline\\predictions\\samsung_webcam_predictions.csv",
+        "threshold": 0.0005852453759871423,
+        "confusion_matrix": [
+            [
+                4697,
+                518
+            ],
+            [
+                0,
+                161536
+            ]
+        ],
+        "accuracy": 0.9968935718526426,
+        "precision": 0.9968035346242611,
+        "recall": 1.0,
+        "f1": 0.9983992088754288,
+        "roc_auc": 0.9849104754472121,
+        "true_positives": 161536,
+        "true_negatives": 4697,
+        "false_positives": 518,
+        "false_negatives": 0
+    }
+]

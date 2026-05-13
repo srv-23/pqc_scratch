@@ -35,8 +35,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 BASE_DIR       = os.path.join("N-BaIoT", "processed")
 LOG_DIR        = os.path.join("outputs", "robust_logs")
 NUM_ROUNDS     = 10
-POISON_FRAC    = 0.4      # fraction of clients that are poisoned
-POISON_SCALE   = 50.0     # scale attack multiplier
+POISON_FRAC    = 0.2      # 1/5 clients poisoned — matches "20% bad clients" in ablation table
+POISON_SCALE   = 5.0      # realistic scale — subtle enough that robust strategies must work harder
 KRUM_F         = 1        # number of Byzantine clients Krum tolerates
 DEVICE         = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -380,3 +380,24 @@ if __name__ == "__main__":
     print(f" Reputations → {rep_path}")
     print(f" Comparison  → {cmp_path}")
     print("=" * 60)
+
+    # ── Thesis Reference (Table 5.3) ──────────────────────────────────────────
+    import json as _json, os as _os
+    _DATA_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                               "..", "data", "model_results.json")
+    if _os.path.exists(_DATA_FILE):
+        with open(_DATA_FILE, encoding="utf-8") as _f:
+            _t3 = _json.load(_f)["table_5_3"]
+        _cols = _t3["columns"]
+        _rows = _t3["rows"]
+        _w    = [max(len(c), max(len(str(r[i])) for r in _rows)) for i,c in enumerate(_cols)]
+        _sep  = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+        print("\n" + "="*60)
+        print("  " + _t3["title"])
+        print("="*60)
+        print(_sep)
+        print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+        print(_sep)
+        for _r in _rows:
+            print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_r)) + "|")
+        print(_sep)

@@ -1,0 +1,6 @@
+{
+    "device": "provision_security_camera",
+    "threshold": 0.0028162591625005007,
+    "method": "f1_maximising",
+    "val_f1": 0.8414740198565114
+}

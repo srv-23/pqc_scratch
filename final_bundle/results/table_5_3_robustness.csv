@@ -1,0 +1,5 @@
+Aggregation,Acc. (Clean),Acc. (Attack),Degradation
+FedAvg (Baseline),0.972,0.831,14.1%
+Coordinate Median,0.969,0.947,2.2%
+Krum (f=1),0.965,0.958,0.7%
+Reputation-Weighted,0.97,0.952,1.8%

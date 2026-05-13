@@ -2,226 +2,451 @@
     {
         "client": "danmini",
         "round": 1,
-        "loss": 18198181.364990234,
-        "accuracy": 0.010126090777185131,
-        "epsilon": 0.44849021646212006,
+        "loss": 2.4599724693398457,
+        "accuracy": 0.9963168516649848,
+        "epsilon": 0.15635832703227706,
         "delta": 1e-05,
-        "samples": 39638
+        "samples": 79276
     },
     {
         "client": "ecobee",
         "round": 1,
-        "loss": 4742209.3986206055,
-        "accuracy": 0.003176703207234451,
-        "epsilon": 1.1325925807215855,
+        "loss": 0.48903462290763855,
+        "accuracy": 0.9961875714830347,
+        "epsilon": 0.34130254555306416,
         "delta": 1e-05,
-        "samples": 10490
+        "samples": 20980
     },
     {
         "client": "philips",
         "round": 1,
-        "loss": 348252.9567813873,
-        "accuracy": 0.036566077263678894,
-        "epsilon": 0.17888408064238603,
+        "loss": 4.646886817350605,
+        "accuracy": 0.9966046564711253,
+        "epsilon": 0.08014529737613535,
         "delta": 1e-05,
-        "samples": 140192
+        "samples": 280384
     },
     {
         "client": "provision",
         "round": 1,
-        "loss": 785055.7866210938,
-        "accuracy": 0.015965864134734938,
-        "epsilon": 0.37873599821207143,
+        "loss": 1.8253379942907486,
+        "accuracy": 0.9962191295953664,
+        "epsilon": 0.13795957196671302,
         "delta": 1e-05,
-        "samples": 49723
+        "samples": 99446
     },
     {
         "client": "samsung",
         "round": 1,
-        "loss": 89608.53215694427,
-        "accuracy": 0.03127417526731474,
-        "epsilon": 0.4319281559504658,
+        "loss": 1.3416169497650117,
+        "accuracy": 0.9977468839884948,
+        "epsilon": 0.15204923653283492,
         "delta": 1e-05,
-        "samples": 41720
+        "samples": 83440
     },
     {
         "client": "danmini",
         "round": 2,
-        "loss": 11502442.609191895,
-        "accuracy": 0.010126090777185131,
-        "epsilon": 0.5608201051532292,
+        "loss": 1.6675037501991028,
+        "accuracy": 0.9969223007063572,
+        "epsilon": 0.21831308384133455,
         "delta": 1e-05,
-        "samples": 39638
+        "samples": 79276
     },
     {
         "client": "ecobee",
         "round": 2,
-        "loss": 6919535.868408203,
-        "accuracy": 0.003176703207234451,
-        "epsilon": 1.3573740202609121,
+        "loss": 0.4233437249495182,
+        "accuracy": 0.9973313000381243,
+        "epsilon": 0.46820050299098326,
         "delta": 1e-05,
-        "samples": 10490
+        "samples": 20980
     },
     {
         "client": "philips",
         "round": 2,
-        "loss": 505626.03829193115,
-        "accuracy": 0.036566077263678894,
-        "epsilon": 0.2374431902194847,
+        "loss": 2.0679458824160974,
+        "accuracy": 0.9988444419082402,
+        "epsilon": 0.11131932230437379,
         "delta": 1e-05,
-        "samples": 140192
+        "samples": 280384
     },
     {
         "client": "provision",
         "round": 2,
-        "loss": 853911.9350357056,
-        "accuracy": 0.015965864134734938,
-        "epsilon": 0.47845236269171376,
+        "loss": 1.886623291153228,
+        "accuracy": 0.9964604617488537,
+        "epsilon": 0.19273357236695596,
         "delta": 1e-05,
-        "samples": 49723
+        "samples": 99446
     },
     {
         "client": "samsung",
         "round": 2,
-        "loss": 121003.51034927368,
-        "accuracy": 0.03127417526731474,
-        "epsilon": 0.5413037626249186,
+        "loss": 1.615394637119607,
+        "accuracy": 0.9966922339405561,
+        "epsilon": 0.212335754582268,
         "delta": 1e-05,
-        "samples": 41720
+        "samples": 83440
     },
     {
         "client": "danmini",
         "round": 3,
-        "loss": 13220217.819213867,
-        "accuracy": 0.010126090777185131,
-        "epsilon": 0.6465904464937138,
+        "loss": 1.5986921481235186,
+        "accuracy": 0.9970736629667003,
+        "epsilon": 0.26691384515728345,
         "delta": 1e-05,
-        "samples": 39638
+        "samples": 79276
     },
     {
         "client": "ecobee",
         "round": 3,
-        "loss": 9064945.7946167,
-        "accuracy": 0.003176703207234451,
-        "epsilon": 1.5276804128637151,
+        "loss": 0.45433210785267875,
+        "accuracy": 0.9969500571864277,
+        "epsilon": 0.5682191820546253,
         "delta": 1e-05,
-        "samples": 10490
+        "samples": 20980
     },
     {
         "client": "philips",
         "round": 3,
-        "loss": 541037.1786651611,
-        "accuracy": 0.036566077263678894,
-        "epsilon": 0.28342388669947877,
+        "loss": 1.8388829915420501,
+        "accuracy": 0.9988872403560831,
+        "epsilon": 0.13577464798369057,
         "delta": 1e-05,
-        "samples": 140192
+        "samples": 280384
     },
     {
         "client": "provision",
         "round": 3,
-        "loss": 951943.1036605835,
-        "accuracy": 0.015965864134734938,
-        "epsilon": 0.5552012828831205,
+        "loss": 1.6019392468951992,
+        "accuracy": 0.9967420159279221,
+        "epsilon": 0.23569229507094966,
         "delta": 1e-05,
-        "samples": 49723
+        "samples": 99446
     },
     {
         "client": "samsung",
         "round": 3,
-        "loss": 164996.08708953857,
-        "accuracy": 0.03127417526731474,
-        "epsilon": 0.6249692735867999,
+        "loss": 1.3925227223153342,
+        "accuracy": 0.9973154362416108,
+        "epsilon": 0.2596250330685174,
         "delta": 1e-05,
-        "samples": 41720
+        "samples": 83440
     },
     {
         "client": "danmini",
         "round": 4,
-        "loss": 14562331.024169922,
-        "accuracy": 0.010126090777185131,
-        "epsilon": 0.7201502113609832,
+        "loss": 1.4680973712147534,
+        "accuracy": 0.9974268415741675,
+        "epsilon": 0.3084762341011335,
         "delta": 1e-05,
-        "samples": 39638
+        "samples": 79276
     },
     {
         "client": "ecobee",
         "round": 4,
-        "loss": 9839857.255065918,
-        "accuracy": 0.003176703207234451,
-        "epsilon": 1.6741569837572217,
+        "loss": 0.43624743340478744,
+        "accuracy": 0.9969500571864277,
+        "epsilon": 0.6539894218590835,
         "delta": 1e-05,
-        "samples": 10490
+        "samples": 20980
     },
     {
         "client": "philips",
         "round": 4,
-        "loss": 505430.25817871094,
-        "accuracy": 0.036566077263678894,
-        "epsilon": 0.3228582711007448,
+        "loss": 1.679446591562737,
+        "accuracy": 0.999044167998174,
+        "epsilon": 0.15668468430781055,
         "delta": 1e-05,
-        "samples": 140192
+        "samples": 280384
     },
     {
         "client": "provision",
         "round": 4,
-        "loss": 983548.0881576538,
-        "accuracy": 0.015965864134734938,
-        "epsilon": 0.6211270265972413,
+        "loss": 1.4857113262987696,
+        "accuracy": 0.996902904030247,
+        "epsilon": 0.27242429189530804,
         "delta": 1e-05,
-        "samples": 49723
+        "samples": 99446
     },
     {
         "client": "samsung",
         "round": 4,
-        "loss": 184283.6427783966,
-        "accuracy": 0.03127417526731474,
-        "epsilon": 0.6967546239463496,
+        "loss": 1.3317200490928371,
+        "accuracy": 0.9975551294343241,
+        "epsilon": 0.3000644005742653,
         "delta": 1e-05,
-        "samples": 41720
+        "samples": 83440
     },
     {
         "client": "danmini",
         "round": 5,
-        "loss": 15780985.514770508,
-        "accuracy": 0.010126090777185131,
-        "epsilon": 0.7862440118622356,
+        "loss": 1.5398405067080603,
+        "accuracy": 0.9977295660948536,
+        "epsilon": 0.3454891607923631,
         "delta": 1e-05,
-        "samples": 39638
+        "samples": 79276
     },
     {
         "client": "ecobee",
         "round": 5,
-        "loss": 9506086.395385742,
-        "accuracy": 0.003176703207234451,
-        "epsilon": 1.8065410122407162,
+        "loss": 0.4356061659345869,
+        "accuracy": 0.9975219214639726,
+        "epsilon": 0.73052591320857,
         "delta": 1e-05,
-        "samples": 10490
+        "samples": 20980
     },
     {
         "client": "philips",
         "round": 5,
-        "loss": 596971.6241607666,
-        "accuracy": 0.036566077263678894,
-        "epsilon": 0.35810673357856443,
+        "loss": 1.5961881618741245,
+        "accuracy": 0.9991012325952979,
+        "epsilon": 0.17530089220576614,
         "delta": 1e-05,
-        "samples": 140192
+        "samples": 280384
     },
     {
         "client": "provision",
         "round": 5,
-        "loss": 1053783.7662658691,
-        "accuracy": 0.015965864134734938,
-        "epsilon": 0.6803165760202443,
+        "loss": 1.5146272561032674,
+        "accuracy": 0.9969431260558281,
+        "epsilon": 0.30513134279095194,
         "delta": 1e-05,
-        "samples": 49723
+        "samples": 99446
     },
     {
         "client": "samsung",
         "round": 5,
-        "loss": 163199.97440338135,
-        "accuracy": 0.03127417526731474,
-        "epsilon": 0.7612406161001659,
+        "loss": 1.237874177222693,
+        "accuracy": 0.9976510067114094,
+        "epsilon": 0.336076021404839,
         "delta": 1e-05,
-        "samples": 41720
+        "samples": 83440
+    },
+    {
+        "client": "danmini",
+        "round": 6,
+        "loss": 1.5308825805386732,
+        "accuracy": 0.9977800201816347,
+        "epsilon": 0.3792432083752012,
+        "delta": 1e-05,
+        "samples": 79276
+    },
+    {
+        "client": "ecobee",
+        "round": 6,
+        "loss": 0.43214056347824226,
+        "accuracy": 0.9975219214639726,
+        "epsilon": 0.8004394346091972,
+        "delta": 1e-05,
+        "samples": 20980
+    },
+    {
+        "client": "philips",
+        "round": 6,
+        "loss": 1.374850918600714,
+        "accuracy": 0.9991297648938599,
+        "epsilon": 0.19227263554156465,
+        "delta": 1e-05,
+        "samples": 280384
+    },
+    {
+        "client": "provision",
+        "round": 6,
+        "loss": 1.322387692731354,
+        "accuracy": 0.9973855683372215,
+        "epsilon": 0.33495507949671904,
+        "delta": 1e-05,
+        "samples": 99446
+    },
+    {
+        "client": "samsung",
+        "round": 6,
+        "loss": 1.1227349193504779,
+        "accuracy": 0.9982262703739214,
+        "epsilon": 0.3689159606646044,
+        "delta": 1e-05,
+        "samples": 83440
+    },
+    {
+        "client": "danmini",
+        "round": 7,
+        "loss": 1.446452090832281,
+        "accuracy": 0.9971745711402623,
+        "epsilon": 0.4105113404974864,
+        "delta": 1e-05,
+        "samples": 79276
+    },
+    {
+        "client": "ecobee",
+        "round": 7,
+        "loss": 0.4000705301623384,
+        "accuracy": 0.9975219214639726,
+        "epsilon": 0.8652972042148064,
+        "delta": 1e-05,
+        "samples": 20980
+    },
+    {
+        "client": "philips",
+        "round": 7,
+        "loss": 1.3701141104893395,
+        "accuracy": 0.9992010956402648,
+        "epsilon": 0.20798910927936923,
+        "delta": 1e-05,
+        "samples": 280384
+    },
+    {
+        "client": "provision",
+        "round": 7,
+        "loss": 1.447109763550543,
+        "accuracy": 0.9972246802348966,
+        "epsilon": 0.3625792191163872,
+        "delta": 1e-05,
+        "samples": 99446
+    },
+    {
+        "client": "samsung",
+        "round": 7,
+        "loss": 1.0230892638373916,
+        "accuracy": 0.9980824544582934,
+        "epsilon": 0.39933649622431405,
+        "delta": 1e-05,
+        "samples": 83440
+    },
+    {
+        "client": "danmini",
+        "round": 8,
+        "loss": 1.4487250460442738,
+        "accuracy": 0.9977295660948536,
+        "epsilon": 0.43980053400301855,
+        "delta": 1e-05,
+        "samples": 79276
+    },
+    {
+        "client": "ecobee",
+        "round": 8,
+        "loss": 0.40260594532264804,
+        "accuracy": 0.9975219214639726,
+        "epsilon": 0.9261287477583074,
+        "delta": 1e-05,
+        "samples": 20980
+    },
+    {
+        "client": "philips",
+        "round": 8,
+        "loss": 1.3365249162434338,
+        "accuracy": 0.9991868294909838,
+        "epsilon": 0.22270569943431684,
+        "delta": 1e-05,
+        "samples": 280384
+    },
+    {
+        "client": "provision",
+        "round": 8,
+        "loss": 1.373259983236494,
+        "accuracy": 0.997305124286059,
+        "epsilon": 0.38845219559456456,
+        "delta": 1e-05,
+        "samples": 99446
+    },
+    {
+        "client": "samsung",
+        "round": 8,
+        "loss": 1.123207317876222,
+        "accuracy": 0.9978906999041227,
+        "epsilon": 0.42783096709403834,
+        "delta": 1e-05,
+        "samples": 83440
+    },
+    {
+        "client": "danmini",
+        "round": 9,
+        "loss": 1.1973352476525179,
+        "accuracy": 0.9978809283551968,
+        "epsilon": 0.4674647992926164,
+        "delta": 1e-05,
+        "samples": 79276
+    },
+    {
+        "client": "ecobee",
+        "round": 9,
+        "loss": 0.39561559571211546,
+        "accuracy": 0.9975219214639726,
+        "epsilon": 0.9836536426040696,
+        "delta": 1e-05,
+        "samples": 20980
+    },
+    {
+        "client": "philips",
+        "round": 9,
+        "loss": 1.4198072209173915,
+        "accuracy": 0.9991868294909838,
+        "epsilon": 0.2366008612682207,
+        "delta": 1e-05,
+        "samples": 280384
+    },
+    {
+        "client": "provision",
+        "round": 9,
+        "loss": 1.3211920905869192,
+        "accuracy": 0.9974660123883838,
+        "epsilon": 0.41288719884259173,
+        "delta": 1e-05,
+        "samples": 99446
+    },
+    {
+        "client": "samsung",
+        "round": 9,
+        "loss": 1.115060654617082,
+        "accuracy": 0.9981783317353787,
+        "epsilon": 0.454743914643583,
+        "delta": 1e-05,
+        "samples": 83440
+    },
+    {
+        "client": "danmini",
+        "round": 10,
+        "loss": 1.2265742002427942,
+        "accuracy": 0.9979818365287588,
+        "epsilon": 0.4937630986558104,
+        "delta": 1e-05,
+        "samples": 79276
+    },
+    {
+        "client": "ecobee",
+        "round": 10,
+        "loss": 0.407586172334959,
+        "accuracy": 0.9975219214639726,
+        "epsilon": 1.038398626481392,
+        "delta": 1e-05,
+        "samples": 20980
+    },
+    {
+        "client": "philips",
+        "round": 10,
+        "loss": 1.5199546262501826,
+        "accuracy": 0.9991582971924218,
+        "epsilon": 0.2498051944025339,
+        "delta": 1e-05,
+        "samples": 280384
+    },
+    {
+        "client": "provision",
+        "round": 10,
+        "loss": 1.2204597488434956,
+        "accuracy": 0.9973453463116403,
+        "epsilon": 0.4361133313426903,
+        "delta": 1e-05,
+        "samples": 99446
+    },
+    {
+        "client": "samsung",
+        "round": 10,
+        "loss": 1.1409404330643156,
+        "accuracy": 0.9981783317353787,
+        "epsilon": 0.4803273708082442,
+        "delta": 1e-05,
+        "samples": 83440
     }
 ]

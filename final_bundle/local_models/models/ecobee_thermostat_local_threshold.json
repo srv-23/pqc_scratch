@@ -1,0 +1,5 @@
+{
+    "device": "ecobee_thermostat",
+    "threshold": 0.007133034057915211,
+    "method": "F1-maximizing search on val benign+attack"
+}

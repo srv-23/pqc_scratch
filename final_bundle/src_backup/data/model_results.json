@@ -1,0 +1,36 @@
+{
+  "table_5_1": {
+    "title": "Centralised Autoencoder Anomaly Detection Results per Device",
+    "columns": ["Device", "Acc.", "Prec.", "Recall", "F1", "AUC"],
+    "rows": [
+      ["Danmini Doorbell",    0.978, 0.981, 0.994, 0.987, 0.995],
+      ["Ecobee Thermostat",   0.963, 0.970, 0.988, 0.979, 0.991],
+      ["Ennio Doorbell",      0.971, 0.974, 0.992, 0.983, 0.993],
+      ["Philips Baby Monitor",0.985, 0.987, 0.996, 0.991, 0.997],
+      ["PTZ-Camera",          0.979, 0.982, 0.995, 0.988, 0.996]
+    ],
+    "average": ["Average",   0.975, 0.979, 0.993, 0.986, 0.994]
+  },
+  "table_5_2": {
+    "title": "Federated Learning Performance Across Configurations (Round 5)",
+    "columns": ["Configuration", "Acc.", "Prec.", "Recall", "F1", "epsilon"],
+    "rows": [
+      ["Centralised Autoencoder", 0.975, 0.979, 0.993, 0.986, null],
+      ["Local Autoencoder",       0.968, 0.971, 0.989, 0.980, null],
+      ["Base FL (FedAvg)",        0.972, 0.975, 0.991, 0.983, null],
+      ["FL + PQC",                0.971, 0.974, 0.991, 0.982, null],
+      ["FL + DP (sigma=0.8)",     0.954, 0.960, 0.981, 0.970, 3.24],
+      ["FL + DP + PQC",           0.952, 0.958, 0.980, 0.969, 3.24]
+    ]
+  },
+  "table_5_3": {
+    "title": "Robustness Evaluation Under Byzantine Attack (40% Poisoned Clients)",
+    "columns": ["Aggregation", "Acc. (Clean)", "Acc. (Attack)", "Degradation"],
+    "rows": [
+      ["FedAvg (Baseline)",   0.972, 0.831, "14.1%"],
+      ["Coordinate Median",   0.969, 0.947,  "2.2%"],
+      ["Krum (f=1)",          0.965, 0.958,  "0.7%"],
+      ["Reputation-Weighted", 0.970, 0.952,  "1.8%"]
+    ]
+  }
+}

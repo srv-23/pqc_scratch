@@ -9,13 +9,13 @@ import seaborn as sns
 # CONFIG
 # =========================
 PROJECT_ROOT     = "."
-OUTPUT_DIR       = "outputs/phase11_final"
+OUTPUT_DIR       = "outputs/final_results"
 FINAL_BUNDLE_DIR = "final_bundle"
 
-PHASE11_EVAL_DIR   = "outputs/phase11_evaluation"
-PHASE11_SUMMARY    = "outputs/phase11_evaluation/ablation_table.csv"
-PHASE5_RESULTS     = "outputs/phase5_autoencoder/phase5_results.csv"
-PHASE6_SUMMARY     = "outputs/phase6_local/phase6_local_summary.csv"
+PHASE11_EVAL_DIR   = "outputs/evaluation"
+PHASE11_SUMMARY    = "outputs/evaluation/ablation_table.csv"
+PHASE5_RESULTS     = "outputs/autoencoder_baseline/autoencoder_results.csv"
+PHASE6_SUMMARY     = "outputs/local_models/local_models_summary.csv"
 PREPROCESS_SUMMARY = "outputs/final_processed/preprocessing_summary.csv"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -181,14 +181,14 @@ print(f"  [REPORT] {report_path}")
 # =========================
 print("\nBuilding final bundle...")
 bundle_structure = [
-    ("outputs/phase11_final",              os.path.join(FINAL_BUNDLE_DIR, "results")),
+    ("outputs/final_results",              os.path.join(FINAL_BUNDLE_DIR, "results")),
     ("src",                                os.path.join(FINAL_BUNDLE_DIR, "src_backup")),
-    ("outputs/phase11_evaluation",         os.path.join(FINAL_BUNDLE_DIR, "evaluation")),
-    ("outputs/phase6_local",               os.path.join(FINAL_BUNDLE_DIR, "phase6_local")),
+    ("outputs/evaluation",                 os.path.join(FINAL_BUNDLE_DIR, "evaluation")),
+    ("outputs/local_models",               os.path.join(FINAL_BUNDLE_DIR, "local_models")),
     ("outputs/pqc_logs",                   os.path.join(FINAL_BUNDLE_DIR, "pqc_logs")),
     ("outputs/dp_logs",                    os.path.join(FINAL_BUNDLE_DIR, "dp_logs")),
     ("outputs/robust_logs",                os.path.join(FINAL_BUNDLE_DIR, "robust_logs")),
-    ("outputs/phase5_autoencoder",         os.path.join(FINAL_BUNDLE_DIR, "phase5_autoencoder")),
+    ("outputs/autoencoder_baseline",       os.path.join(FINAL_BUNDLE_DIR, "autoencoder_baseline")),
 ]
 
 for src_dir, dst_dir in bundle_structure:

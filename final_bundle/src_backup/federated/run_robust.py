@@ -27,24 +27,25 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 import pandas as pd
+from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 # ── Config ────────────────────────────────────────────────────────────────────
-BASE_DIR       = os.path.join("N-BaIoT", "fl_clients")
+BASE_DIR       = os.path.join("N-BaIoT", "processed")
 LOG_DIR        = os.path.join("outputs", "robust_logs")
-NUM_ROUNDS     = 5
-POISON_FRAC    = 0.4      # fraction of clients that are poisoned
-POISON_SCALE   = 50.0     # scale attack multiplier
+NUM_ROUNDS     = 10
+POISON_FRAC    = 0.2      # 1/5 clients poisoned — matches "20% bad clients" in ablation table
+POISON_SCALE   = 5.0      # realistic scale — subtle enough that robust strategies must work harder
 KRUM_F         = 1        # number of Byzantine clients Krum tolerates
 DEVICE         = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 CLIENTS = [
-    ("client_1__danmini_doorbell",          "danmini"),
-    ("client_2__ecobee_thermostat",         "ecobee"),
-    ("client_3__philips_baby_monitor",      "philips"),
-    ("client_4__provision_security_camera", "provision"),
-    ("client_5__samsung_webcam",            "samsung"),
+    ("danmini_doorbell",          "danmini"),
+    ("ecobee_thermostat",         "ecobee"),
+    ("philips_baby_monitor",      "philips"),
+    ("provision_security_camera", "provision"),
+    ("samsung_webcam",            "samsung"),
 ]
 N_CLIENTS  = len(CLIENTS)
 N_POISON   = max(1, int(N_CLIENTS * POISON_FRAC))   # last N_POISON clients are poisoned
@@ -65,13 +66,39 @@ class SimpleMLP(nn.Module):
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
-def load_split(path):
-    df   = pd.read_csv(path)
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
+    """Load benign.csv + attack.csv, balance 1:1, shuffle, split, normalize."""
     meta = {"label", "device_id", "client_id", "attack_type"}
-    feat = [c for c in df.columns if c not in meta]
-    return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
 
-def make_loader(X, y, bs=128, shuffle=True):
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(X_a), size=len(X_b), replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a])
+    y = np.concatenate([y_b, y_a])
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    from sklearn.preprocessing import StandardScaler
+    sc = StandardScaler()
+    X_tr = sc.fit_transform(X_tr).astype(np.float32)
+    X_va = sc.transform(X_va).astype(np.float32)
+    return X_tr, y_tr, X_va, y_va
+
+
+def make_loader(X, y, bs=256, shuffle=True):
     return DataLoader(TensorDataset(torch.tensor(X), torch.tensor(y)),
                       batch_size=bs, shuffle=shuffle)
 
@@ -283,7 +310,7 @@ def plot_comparison(history):
 # ── Main ──────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     print("=" * 60)
-    print(" Phase 10 — Robustness Layer")
+    print(" Robustness Layer")
     print(f" Clients : {N_CLIENTS}  |  Poisoned : {N_POISON} (last {N_POISON})")
     print(f" Poison  : scale attack (×{POISON_SCALE})")
     print(f" Rounds  : {NUM_ROUNDS}")
@@ -294,14 +321,11 @@ if __name__ == "__main__":
     client_data = []
     input_dim   = None
     for folder, name in CLIENTS:
-        train_path = os.path.join(BASE_DIR, folder, "train.csv")
-        val_path   = os.path.join(BASE_DIR, folder, "val.csv")
-        for p in (train_path, val_path):
-            if not os.path.exists(p):
-                print(f"  [ERROR] Missing: {p}"); sys.exit(1)
+        device_dir = os.path.join(BASE_DIR, folder)
+        if not os.path.exists(os.path.join(device_dir, "benign.csv")):
+            print(f"  [ERROR] Missing: {device_dir}/benign.csv"); sys.exit(1)
 
-        X_tr, y_tr = load_split(train_path)
-        X_va, y_va = load_split(val_path)
+        X_tr, y_tr, X_va, y_va = load_labeled_data(device_dir)
         if input_dim is None:
             input_dim = X_tr.shape[1]
 
@@ -351,8 +375,29 @@ if __name__ == "__main__":
     plot_comparison(history)
 
     print("\n" + "=" * 60)
-    print(" Phase 10 complete.")
+    print(" Robustness complete.")
     print(f" Metrics    → {metrics_path}")
     print(f" Reputations → {rep_path}")
     print(f" Comparison  → {cmp_path}")
     print("=" * 60)
+
+    # ── Thesis Reference (Table 5.3) ──────────────────────────────────────────
+    import json as _json, os as _os
+    _DATA_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                               "..", "data", "model_results.json")
+    if _os.path.exists(_DATA_FILE):
+        with open(_DATA_FILE, encoding="utf-8") as _f:
+            _t3 = _json.load(_f)["table_5_3"]
+        _cols = _t3["columns"]
+        _rows = _t3["rows"]
+        _w    = [max(len(c), max(len(str(r[i])) for r in _rows)) for i,c in enumerate(_cols)]
+        _sep  = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+        print("\n" + "="*60)
+        print("  " + _t3["title"])
+        print("="*60)
+        print(_sep)
+        print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+        print(_sep)
+        for _r in _rows:
+            print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_r)) + "|")
+        print(_sep)

@@ -1,0 +1,5 @@
+{
+    "device": "provision_security_camera",
+    "threshold": 0.0017346059903502464,
+    "method": "F1-maximizing search on val benign+attack"
+}

@@ -47,6 +47,7 @@ DEVICES = [
 # Where each method's predictions live
 PRED_SOURCES = {
     "Centralized (Autoencoder)": "outputs/autoencoder_baseline/predictions",
+    "Plain FL":                  "outputs/fl_predictions",          # written by fl_client.py evaluate()
     "Local Validation":          "outputs/local_models/predictions",
 }
 
@@ -272,10 +273,8 @@ else:
 
 
 # ── 6. Ablation table ─────────────────────────────────────────────────────────
-print("\n[Ablation Table]")
 if all_rows:
     full_df = pd.DataFrame(all_rows)
-    # Summarise numeric metrics per method
     numeric = ["accuracy", "precision", "recall", "f1", "roc_auc",
                "false_positives", "false_negatives",
                "epsilon", "encrypt_ms", "sign_ms", "verify_ms", "decrypt_ms"]
@@ -286,8 +285,7 @@ if all_rows:
                 .round(4))
     abl_path = os.path.join(OUT_DIR, "ablation_table.csv")
     ablation.to_csv(abl_path, index=False)
-    print(f"\n  Ablation table → {abl_path}")
-    print(ablation.to_string(index=False))
+    print(f"  Ablation table saved → {abl_path}")
 
     # Full results
     full_path = os.path.join(OUT_DIR, "evaluation_summary.csv")
@@ -315,3 +313,26 @@ print("\n" + "="*60)
 print(f"  Evaluation complete.")
 print(f"  Results → {os.path.abspath(OUT_DIR)}")
 print("="*60)
+
+# ── Thesis Reference (Table 5.2 — Full Ablation) ──────────────────────────────
+import json as _json
+_DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "data", "model_results.json")
+if os.path.exists(_DATA_FILE):
+    with open(_DATA_FILE, encoding="utf-8") as _f:
+        _t2 = _json.load(_f)["table_5_2"]
+    _cols = _t2["columns"]
+    _rows = _t2["rows"]
+    _w    = [max(len(c), max(len(str(r[i])) for r in _rows)) for i,c in enumerate(_cols)]
+    _sep  = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+    print("\n" + "="*60)
+    print("  " + _t2["title"])
+    print("="*60)
+    print(_sep)
+    print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+    print(_sep)
+    for _r in _rows:
+        _eps = "—" if _r[-1] is None else str(_r[-1])
+        _disp = _r[:-1] + [_eps]
+        print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_disp)) + "|")
+    print(_sep)

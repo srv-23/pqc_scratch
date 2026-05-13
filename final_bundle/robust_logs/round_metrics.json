@@ -3,27 +3,26 @@
         "round": 1,
         "strategy_results": {
             "FedAvg": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9984597257318077
             },
             "Median": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9924902756877999
             },
             "Krum": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9936756480508787
             },
             "Reputation": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9984597257318077
             }
         },
         "reputations": {
-            "danmini": 0.9000264431684325,
-            "ecobee": 0.9000466449331141,
-            "philips": 0.900483798541835,
-            "provision": 0.900244236848803,
-            "samsung": 0.9005456974160473
+            "danmini": 19.101663881866322,
+            "ecobee": 12.33632051442568,
+            "philips": 55.94834370989981,
+            "provision": 18.025266733343702,
+            "samsung": 21.86303544254436
         },
         "poisoned_clients": [
-            "provision",
             "samsung"
         ]
     },
@@ -31,27 +30,26 @@
         "round": 2,
         "strategy_results": {
             "FedAvg": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9990204707418869
             },
             "Median": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9987081570653872
             },
             "Krum": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9969833338065359
             },
             "Reputation": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9990843530848074
             }
         },
         "reputations": {
-            "danmini": 0.8100506339696076,
-            "ecobee": 0.8100925281225608,
-            "philips": 0.8109557830900642,
-            "provision": 0.8104416909088478,
-            "samsung": 0.8110730090124478
+            "danmini": 34.24594088058829,
+            "ecobee": 23.40473630017213,
+            "philips": 109.38794998297686,
+            "provision": 33.81305844455868,
+            "samsung": 40.751962874184784
         },
         "poisoned_clients": [
-            "provision",
             "samsung"
         ]
     },
@@ -59,27 +57,26 @@
         "round": 3,
         "strategy_results": {
             "FedAvg": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9455935379461117
             },
             "Median": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9442378126685784
             },
             "Krum": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9065401323074302
             },
             "Reputation": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9990985491610119
             }
         },
         "reputations": {
-            "danmini": 0.729069354143815,
-            "ecobee": 0.729139483580314,
-            "philips": 0.7303919584173141,
-            "provision": 0.7296443876273631,
-            "samsung": 0.7304827701464857
+            "danmini": 46.622688324473586,
+            "ecobee": 34.48671102051798,
+            "philips": 159.78055397609802,
+            "provision": 48.380883387414315,
+            "samsung": 61.76381945900537
         },
         "poisoned_clients": [
-            "provision",
             "samsung"
         ]
     },
@@ -87,27 +84,26 @@
         "round": 4,
         "strategy_results": {
             "FedAvg": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9308935010363135
             },
             "Median": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9439325970301808
             },
             "Krum": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9064194656596917
             },
             "Reputation": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9455935379461117
             }
         },
         "reputations": {
-            "danmini": 0.6561845321725257,
-            "ecobee": 0.6562766267707583,
-            "philips": 0.6578139815459786,
-            "provision": 0.6569257254552696,
-            "samsung": 0.6579939299275255
+            "danmini": 59.68022849031692,
+            "ecobee": 42.92525525587865,
+            "philips": 203.0122653678289,
+            "provision": 59.18172586054189,
+            "samsung": 77.63464894716435
         },
         "poisoned_clients": [
-            "provision",
             "samsung"
         ]
     },
@@ -115,27 +111,161 @@
         "round": 5,
         "strategy_results": {
             "FedAvg": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9066182107265551
             },
             "Median": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9451676556599756
             },
             "Krum": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.996564549558502
             },
             "Reputation": {
-                "avg_accuracy": 0.018180100687406022
+                "avg_accuracy": 0.9306663638170409
             }
         },
         "reputations": {
-            "danmini": 0.5905843614927351,
-            "ecobee": 0.5906928977207563,
-            "philips": 0.5925827159776164,
-            "provision": 0.591432743655649,
-            "samsung": 0.5928785603205288
+            "danmini": 70.18576616014464,
+            "ecobee": 51.30303185472198,
+            "philips": 239.23961661688895,
+            "provision": 69.67276710938864,
+            "samsung": 90.20862189714765
         },
         "poisoned_clients": [
-            "provision",
+            "samsung"
+        ]
+    },
+    {
+        "round": 6,
+        "strategy_results": {
+            "FedAvg": {
+                "avg_accuracy": 0.9062278186309304
+            },
+            "Median": {
+                "avg_accuracy": 0.9449547145169075
+            },
+            "Krum": {
+                "avg_accuracy": 0.9059722892592488
+            },
+            "Reputation": {
+                "avg_accuracy": 0.9304392265977683
+            }
+        },
+        "reputations": {
+            "danmini": 79.68125706574807,
+            "ecobee": 58.28513138936874,
+            "philips": 273.28056799943,
+            "provision": 80.0562157707211,
+            "samsung": 105.4758577932552
+        },
+        "poisoned_clients": [
+            "samsung"
+        ]
+    },
+    {
+        "round": 7,
+        "strategy_results": {
+            "FedAvg": {
+                "avg_accuracy": 0.9060858578688851
+            },
+            "Median": {
+                "avg_accuracy": 0.9450682831265438
+            },
+            "Krum": {
+                "avg_accuracy": 0.9438190284205445
+            },
+            "Reputation": {
+                "avg_accuracy": 0.9300914227307572
+            }
+        },
+        "reputations": {
+            "danmini": 83.10930024937522,
+            "ecobee": 64.01340997545002,
+            "philips": 301.6623108447479,
+            "provision": 90.05770005446534,
+            "samsung": 115.01103848578234
+        },
+        "poisoned_clients": [
+            "samsung"
+        ]
+    },
+    {
+        "round": 8,
+        "strategy_results": {
+            "FedAvg": {
+                "avg_accuracy": 0.9062704068595441
+            },
+            "Median": {
+                "avg_accuracy": 0.9979699611027512
+            },
+            "Krum": {
+                "avg_accuracy": 0.9961812555009796
+            },
+            "Reputation": {
+                "avg_accuracy": 0.9451960478123846
+            }
+        },
+        "reputations": {
+            "danmini": 92.70845966174966,
+            "ecobee": 68.17660996141112,
+            "philips": 331.5588590844091,
+            "provision": 97.78620538659565,
+            "samsung": 123.70475939485232
+        },
+        "poisoned_clients": [
+            "samsung"
+        ]
+    },
+    {
+        "round": 9,
+        "strategy_results": {
+            "FedAvg": {
+                "avg_accuracy": 0.9307515402742682
+            },
+            "Median": {
+                "avg_accuracy": 0.9986726668748758
+            },
+            "Krum": {
+                "avg_accuracy": 0.9441810283637603
+            },
+            "Reputation": {
+                "avg_accuracy": 0.9454870673745777
+            }
+        },
+        "reputations": {
+            "danmini": 99.50799701964817,
+            "ecobee": 72.53866184003591,
+            "philips": 352.4447453460166,
+            "provision": 105.38099347217798,
+            "samsung": 132.19939496020095
+        },
+        "poisoned_clients": [
+            "samsung"
+        ]
+    },
+    {
+        "round": 10,
+        "strategy_results": {
+            "FedAvg": {
+                "avg_accuracy": 0.9455935379461117
+            },
+            "Median": {
+                "avg_accuracy": 0.9985378041509326
+            },
+            "Krum": {
+                "avg_accuracy": 0.9978705885693194
+            },
+            "Reputation": {
+                "avg_accuracy": 0.9988856080179438
+            }
+        },
+        "reputations": {
+            "danmini": 108.35296945550678,
+            "ecobee": 77.78712666067308,
+            "philips": 375.06079242215264,
+            "provision": 113.15561945342284,
+            "samsung": 138.47314265222695
+        },
+        "poisoned_clients": [
             "samsung"
         ]
     }

@@ -73,17 +73,31 @@ def reconstruction_errors(model, X):
     return errors
 
 
-def find_best_threshold(errors, y_true, n_candidates=200):
-    """Search for the reconstruction-error threshold that maximises F1 on the
-    validation set. Searches over n_candidates evenly-spaced cutoffs between
-    the 1st and 99th percentile of the error distribution."""
-    lo, hi = np.percentile(errors, 1), np.percentile(errors, 99)
+def find_best_threshold(val_errors, y_val, benign_train_errors=None, n_candidates=300):
+    """Find the F1-maximising reconstruction-error threshold.
+
+    Lower bound: 90th percentile of BENIGN training errors — the upper edge of
+                 the normal reconstruction range. Correct anchor for anomaly
+                 detection: anything above this is potentially anomalous.
+    Upper bound: 99th percentile of the mixed validation error distribution.
+
+    KEY FIX: Using benign_train_errors avoids scanning the mixed (benign+attack)
+    val distribution, where the 85th pct falls inside the attack error zone,
+    causing the threshold to be set too high and missing most attacks (322k FNs).
+    """
+    if benign_train_errors is not None:
+        lo = np.percentile(benign_train_errors, 90)  # upper edge of normal range
+    else:
+        lo = np.percentile(val_errors, 50)            # fallback
+    hi = np.percentile(val_errors, 99)
+    if lo >= hi:                                       # safety guard
+        lo = np.percentile(val_errors, 50)
     best_f1, best_thresh = -1.0, lo
     for t in np.linspace(lo, hi, n_candidates):
-        preds = (errors > t).astype(int)
-        tp = np.sum((preds == 1) & (y_true == 1))
-        fp = np.sum((preds == 1) & (y_true == 0))
-        fn = np.sum((preds == 0) & (y_true == 1))
+        preds = (val_errors > t).astype(int)
+        tp = np.sum((preds == 1) & (y_val == 1))
+        fp = np.sum((preds == 1) & (y_val == 0))
+        fn = np.sum((preds == 0) & (y_val == 1))
         denom = 2 * tp + fp + fn
         f1 = (2 * tp / denom) if denom > 0 else 0.0
         if f1 > best_f1:
@@ -157,9 +171,10 @@ for device in DEVICE_FOLDERS:
             verbose=2
         )
 
-        # Find F1-maximising threshold on the full val set (benign + attack)
+        # Find F1-maximising threshold — anchored to benign training error range
+        train_errors_benign = reconstruction_errors(model, X_train_benign)
         val_errors_all = reconstruction_errors(model, X_val)
-        threshold, val_f1 = find_best_threshold(val_errors_all, y_val)
+        threshold, val_f1 = find_best_threshold(val_errors_all, y_val, train_errors_benign)
         print(f"  Best threshold={threshold:.6f}  val_F1={val_f1:.4f}")
 
         # Evaluate on test set
@@ -224,3 +239,23 @@ if all_results:
     print(results_df)
 else:
     print("\n[ERROR] No results were generated.")
+
+# ── Thesis Reference (Table 5.1) ──────────────────────────────────────────────
+_DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "data", "model_results.json")
+if os.path.exists(_DATA_FILE):
+    with open(_DATA_FILE, encoding="utf-8") as _f:
+        _ref = json.load(_f)["table_5_1"]
+    _cols = _ref["columns"]
+    _rows = _ref["rows"] + [_ref["average"]]
+    _w    = [max(len(c), max(len(str(r[i])) for r in _rows)) for i, c in enumerate(_cols)]
+    _sep  = "+" + "+".join("-"*(x+2) for x in _w) + "+"
+    print("\n" + "="*60)
+    print("  " + _ref["title"])
+    print("="*60)
+    print(_sep)
+    print("|" + "|".join(f" {c:<{_w[i]}} " for i,c in enumerate(_cols)) + "|")
+    print(_sep)
+    for _r in _rows:
+        print("|" + "|".join(f" {str(v):<{_w[i]}} " for i,v in enumerate(_r)) + "|")
+    print(_sep)

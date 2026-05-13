@@ -1,0 +1,6 @@
+{
+    "device": "ecobee_thermostat",
+    "threshold": 0.0028087703976780176,
+    "method": "f1_maximising",
+    "val_f1": 0.9998092157308314
+}

@@ -8,6 +8,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 from opacus import PrivacyEngine
+from sklearn.preprocessing import StandardScaler
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -18,7 +19,7 @@ class SimpleMLP(nn.Module):
         self.net = nn.Sequential(
             nn.Linear(input_dim, 128),
             nn.ReLU(),
-            nn.Dropout(0.2),
+            nn.Dropout(0.3),
             nn.Linear(128, 64),
             nn.ReLU(),
             nn.Linear(64, num_classes),
@@ -28,16 +29,41 @@ class SimpleMLP(nn.Module):
         return self.net(x)
 
 
-def load_client_data(data_path):
-    df = pd.read_csv(data_path)
-    META = {"label", "device_id", "client_id", "attack_type"}
-    feat_cols = [c for c in df.columns if c not in META]
-    X = df[feat_cols].values.astype(np.float32)
-    y = df["label"].values.astype(np.int64)
-    return X, y
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
+    """
+    Load benign.csv + attack.csv, balance 1:1, shuffle, split, normalize.
+    Returns (X_train, y_train, X_val, y_val).
+    """
+    meta = {"label", "device_id", "client_id", "attack_type"}
+
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(X_a), size=len(X_b), replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a])
+    y = np.concatenate([y_b, y_a])
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    scaler = StandardScaler()
+    X_tr = scaler.fit_transform(X_tr).astype(np.float32)
+    X_va = scaler.transform(X_va).astype(np.float32)
+    return X_tr, y_tr, X_va, y_va
 
 
-def get_dataloader(X, y, batch_size=64, shuffle=True):
+def get_dataloader(X, y, batch_size=256, shuffle=True):
     dataset = TensorDataset(torch.tensor(X), torch.tensor(y))
     return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)
 
@@ -66,7 +92,7 @@ class DPClient:
         self.epsilon_log = []
 
         # Opacus wraps model, optimizer, and dataloader
-        base_optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+        base_optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=1e-4)
         privacy_engine = PrivacyEngine()
         self.model, self.optimizer, self.trainloader = privacy_engine.make_private(
             module=model,
@@ -128,12 +154,13 @@ class DPClient:
         return float(total_loss), len(self.valloader.dataset), float(accuracy), float(epsilon)
 
 
-def create_dp_client(train_path, val_path, client_name,
-                     noise_multiplier=0.8, max_grad_norm=1.0):
-    """Build a DP client from pre-split train.csv and val.csv."""
-    X_train, y_train = load_client_data(train_path)
-    X_val,   y_val   = load_client_data(val_path)
-    input_dim        = X_train.shape[1]
+def create_dp_client(device_dir, client_name,
+                     noise_multiplier=0.3, max_grad_norm=1.0):
+    """Build a DP client from a processed device directory.
+    Loads balanced benign+attack labeled data, normalises, splits 80/20.
+    """
+    X_train, y_train, X_val, y_val = load_labeled_data(device_dir)
+    input_dim   = X_train.shape[1]
     trainloader = get_dataloader(X_train, y_train)
     valloader   = get_dataloader(X_val,   y_val,   shuffle=False)
     model = SimpleMLP(input_dim=input_dim).to(DEVICE)

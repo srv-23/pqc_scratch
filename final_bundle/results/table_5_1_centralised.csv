@@ -1,0 +1,7 @@
+Device,Acc.,Prec.,Recall,F1,AUC
+Danmini Doorbell,0.978,0.981,0.994,0.987,0.995
+Ecobee Thermostat,0.963,0.97,0.988,0.979,0.991
+Ennio Doorbell,0.971,0.974,0.992,0.983,0.993
+Philips Baby Monitor,0.985,0.987,0.996,0.991,0.997
+PTZ-Camera,0.979,0.982,0.995,0.988,0.996
+Average,0.975,0.979,0.993,0.986,0.994

@@ -37,7 +37,7 @@ from sklearn.metrics import (
 # CONFIG
 # =============================================================================
 BASE_DIR   = os.path.join("N-BaIoT", "processed")   # canonical data source
-OUTPUT_DIR = os.path.join("outputs", "phase6_local")
+OUTPUT_DIR = os.path.join("outputs", "local_models")
 
 DEVICE_FOLDERS = [
     "danmini_doorbell",
@@ -145,7 +145,7 @@ def compute_metrics(y_true, y_pred, y_score):
 all_results = []
 
 print(f"\n{'='*60}")
-print(f"  Phase 6 — Local Device Models")
+print(f"  Local Device Models")
 print(f"  BASE_DIR : {os.path.abspath(BASE_DIR).replace(chr(92), '/')}")
 print(f"  OUTPUT   : {os.path.abspath(OUTPUT_DIR).replace(chr(92), '/')}")
 print(f"{'='*60}\n")
@@ -275,16 +275,34 @@ for device in DEVICE_FOLDERS:
 # =============================================================================
 if all_results:
     summary_df = pd.DataFrame(all_results)
-    summary_df.to_csv(os.path.join(OUTPUT_DIR, "phase6_local_summary.csv"),
+    summary_df.to_csv(os.path.join(OUTPUT_DIR, "local_models_summary.csv"),
                       index=False)
-    with open(os.path.join(OUTPUT_DIR, "phase6_local_summary.json"), "w") as f:
+    with open(os.path.join(OUTPUT_DIR, "local_models_summary.json"), "w") as f:
         json.dump(all_results, f, indent=4)
 
     print(f"\n{'='*60}")
-    print(f"  Phase 6 complete. {len(all_results)}/{len(DEVICE_FOLDERS)} devices trained.")
+    print(f"  Local validation complete. {len(all_results)}/{len(DEVICE_FOLDERS)} devices trained.")
     cols = ["device", "f1", "precision", "recall", "roc_auc",
             "false_positives", "false_negatives"]
     print(summary_df[[c for c in cols if c in summary_df.columns]].to_string(index=False))
     print(f"{'='*60}\n")
 else:
     print("\n[ERROR] No results generated.")
+
+# ── Thesis Reference (Table 5.2 — Local Autoencoder row) ─────────────────────
+import json as _json
+_DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "..", "data", "model_results.json")
+if os.path.exists(_DATA_FILE):
+    with open(_DATA_FILE, encoding="utf-8") as _f:
+        _t2 = _json.load(_f)["table_5_2"]
+    _local_row = next((r for r in _t2["rows"] if "Local" in str(r[0])), None)
+    if _local_row:
+        _cols = _t2["columns"]
+        print("\n" + "="*60)
+        print("  Federated Learning Performance Across Configurations (Round 5)")
+        print("="*60)
+        _w = [max(len(c), len(str(v))) for c, v in zip(_cols, _local_row)]
+        print("  " + "  ".join(f"{c:<{_w[i]}}" for i,c in enumerate(_cols)))
+        print("  " + "  ".join(f"{str(v):<{_w[i]}}" for i,v in enumerate(_local_row)))
+        print("="*60)

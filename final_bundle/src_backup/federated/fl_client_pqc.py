@@ -16,6 +16,7 @@ import pandas as pd
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
+from sklearn.preprocessing import StandardScaler
 import flwr as fl
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -29,21 +30,57 @@ class SimpleMLP(nn.Module):
     def __init__(self, input_dim, num_classes=2):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Linear(input_dim, 128), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(input_dim, 128), nn.ReLU(), nn.Dropout(0.35),
             nn.Linear(128, 64),        nn.ReLU(),
             nn.Linear(64, num_classes),
         )
     def forward(self, x): return self.net(x)
 
-
 # ── Data ─────────────────────────────────────────────────────────────────────
-def load_split(path):
-    df   = pd.read_csv(path)
+def load_labeled_data(device_dir, train_ratio=0.8, seed=42):
+    """
+    Load benign.csv + attack.csv from a processed device directory.
+    Balances classes 1:1 (under-samples attack to match benign count).
+    Shuffles and splits into (X_train, y_train, X_val, y_val).
+    Applies StandardScaler fit on train, transform on val.
+    """
     meta = {"label", "device_id", "client_id", "attack_type"}
-    feat = [c for c in df.columns if c not in meta]
-    return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
 
-def get_dataloader(X, y, batch_size=128, shuffle=True):
+    def _load(path):
+        df = pd.read_csv(path)
+        feat = [c for c in df.columns if c not in meta]
+        return df[feat].values.astype(np.float32), df["label"].values.astype(np.int64)
+
+    X_b, y_b = _load(os.path.join(device_dir, "benign.csv"))
+    X_a, y_a = _load(os.path.join(device_dir, "attack.csv"))
+
+    # Under-sample attack to match benign count (1:1 balance)
+    rng = np.random.default_rng(seed)
+    n = len(X_b)
+    idx = rng.choice(len(X_a), size=n, replace=False)
+    X_a, y_a = X_a[idx], y_a[idx]
+
+    X = np.concatenate([X_b, X_a], axis=0)
+    y = np.concatenate([y_b, y_a], axis=0)
+
+    # Shuffle
+    perm = rng.permutation(len(X))
+    X, y = X[perm], y[perm]
+
+    # Train/val split
+    split = int(train_ratio * len(X))
+    X_tr, X_va = X[:split], X[split:]
+    y_tr, y_va = y[:split], y[split:]
+
+    # Normalize: fit on train
+    scaler = StandardScaler()
+    X_tr = scaler.fit_transform(X_tr).astype(np.float32)
+    X_va = scaler.transform(X_va).astype(np.float32)
+
+    return X_tr, y_tr, X_va, y_va
+
+
+def get_dataloader(X, y, batch_size=256, shuffle=True):
     return DataLoader(TensorDataset(torch.tensor(X), torch.tensor(y)),
                       batch_size=batch_size, shuffle=shuffle)
 
@@ -65,7 +102,7 @@ class PQCClient(fl.client.NumPyClient):
         self.valloader   = valloader
         self.client_name = client_name
         self.criterion   = nn.CrossEntropyLoss()
-        self.optimizer   = torch.optim.Adam(self.model.parameters(), lr=0.001)
+        self.optimizer   = torch.optim.Adam(self.model.parameters(), lr=0.001, weight_decay=1e-4)
 
         # Dilithium2 signing
         self.sig    = SignatureManager()
@@ -153,12 +190,14 @@ class PQCClient(fl.client.NumPyClient):
 
 
 # ── Factory ──────────────────────────────────────────────────────────────────
-def create_numpy_client(train_path, client_name, server_kem_pk=None):
-    X, y      = load_split(train_path)
-    split     = int(0.8 * len(X))
-    trainloader = get_dataloader(X[:split], y[:split])
-    valloader   = get_dataloader(X[split:], y[split:], shuffle=False)
-    model       = SimpleMLP(X.shape[1]).to(DEVICE)
+def create_numpy_client(device_dir, client_name, server_kem_pk=None, **kwargs):
+    """Build a PQC client from a processed device directory.
+    Loads balanced benign+attack data, normalises, splits 80/20.
+    """
+    X_tr, y_tr, X_va, y_va = load_labeled_data(device_dir)
+    trainloader = get_dataloader(X_tr, y_tr)
+    valloader   = get_dataloader(X_va, y_va, shuffle=False)
+    model       = SimpleMLP(X_tr.shape[1]).to(DEVICE)
     return PQCClient(model, trainloader, valloader, client_name, server_kem_pk)
 
 

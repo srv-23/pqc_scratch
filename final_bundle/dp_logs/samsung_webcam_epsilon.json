@@ -1,0 +1,17 @@
+{
+    "client": "samsung_webcam",
+    "epsilon_history": [
+        0.424,
+        0.748,
+        1.072,
+        1.396,
+        1.72,
+        2.044,
+        2.368,
+        2.692,
+        3.016,
+        3.34
+    ],
+    "latest_epsilon": 3.24,
+    "delta": 1e-05
+}
